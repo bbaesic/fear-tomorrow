@@ -1292,25 +1292,12 @@ $("next").addEventListener("click", () => {
   playIndex(current >= SONGS.length - 1 ? 0 : current + 1);
 });
 // 가운데 버튼: 재생 화면 ↔ 가사 화면, 목록에서는 재생 중인 곡 화면으로
-// 가운데 버튼: 한 번 = 가사, 빠르게 두 번 = 곡 설명(About)
-let centerTimer = null;
-function centerSingle() {
-  if (view === "now") show("lyrics");
-  else if (view === "lyrics" || view === "desc") show("now");
-  else if (current !== -1) show("now");
-  else playIndex(0);
-}
-function centerDouble() {
-  if (current === -1) { playIndex(0); }
-  show(view === "desc" ? "now" : "desc");
-}
+// 가운데 버튼: 누를 때마다 Now Playing → 가사 → 곡 설명(About) → Now Playing 순서로
 $("center").addEventListener("click", () => {
-  if (centerTimer) {               // 두 번째 클릭
-    clearTimeout(centerTimer); centerTimer = null;
-    centerDouble();
-  } else {                         // 첫 번째 클릭: 잠깐 기다렸다가 한 번 누른 걸로 처리
-    centerTimer = setTimeout(() => { centerTimer = null; centerSingle(); }, 300);
-  }
+  if (current === -1) { playIndex(0); return; }
+  if (view === "now") show("lyrics");
+  else if (view === "lyrics") show("desc");
+  else show("now");
 });
 
 
