@@ -6,6 +6,7 @@
 <title>Fear Tomorrow</title>
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  button { touch-action: manipulation; }
   html, body { margin: 0; height: 100%; overflow: hidden; }
   body {
     background: #000;
@@ -1163,6 +1164,7 @@ const audio = $("audio");
 let current = -1;
 let view = "list";
 let hasCover = false;
+let lyricsFor = -1, descFor = -1;   // 가사·설명 화면을 마지막으로 연 곡
 
 // cover check
 const img = new Image();
@@ -1217,7 +1219,9 @@ function show(v) {
   $("vDesc").classList.toggle("on", v === "desc");
   $("screenTitle").textContent =
     v === "list" ? "Songs" : v === "now" ? "Now Playing" : v === "lyrics" ? "Lyrics" : "About";
-  if (v === "desc") $("desc").scrollTop = 0;
+  // 새 곡이면 가사·곡 설명 스크롤을 맨 위로
+  if (v === "lyrics" && lyricsFor !== current) { $("lyrics").scrollTop = 0; lyricsFor = current; }
+  if (v === "desc" && descFor !== current) { $("desc").scrollTop = 0; descFor = current; }
   // 곡 목록 화면에서는 뒤로가기 대신 재생 표시
   $("back").classList.toggle("hidden", v === "list");
   $("playIcon").textContent = (v === "list" && !audio.paused && current !== -1) ? "▶" : "";
