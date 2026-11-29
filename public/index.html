@@ -150,7 +150,7 @@
   /* Now Playing */
   .count { font-size: 9.5px; font-weight: bold; padding: 5px 7px 0; }
   /* 커버·제목 묶음을 흰 화면 가운데(위 숫자 줄과 아래 진행 바 사이)에 */
-  .np-main { flex: 1; display: flex; gap: 4px; padding: 0 9px 18px 12px; align-items: center; min-height: 0; }
+  .np-main { flex: 1; display: flex; gap: 4px; padding: 0 12px 18px 12px; align-items: center; min-height: 0; }
   .art-wrap { flex: 0 0 104px; perspective: 260px; }
   .art {
     width: 96px; height: 96px;
@@ -158,7 +158,7 @@
     /* 옛날 기기처럼 오른쪽이 살짝 뒤로 기울어진 커버 + 아래 반사 */
     transform: rotateY(22deg);
     transform-origin: left center;
-    -webkit-box-reflect: below 1px linear-gradient(transparent 60%, rgba(255,255,255,0.4));
+    -webkit-box-reflect: below 1px linear-gradient(transparent 72%, rgba(255,255,255,0.13));
     box-shadow: 1px 1px 3px rgba(0,0,0,0.35);
   }
   .meta { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: center; }
@@ -1063,7 +1063,7 @@ function runMarquee(box) {
   const span = box.firstElementChild;
   box.classList.remove("scroll");
   const over = span.scrollWidth - box.clientWidth;
-  if (over > 2) {
+  if (over > 0.5) {
     const dist = over + 10;
     box.style.setProperty("--shift", `-${dist}px`);
     box.style.setProperty("--dur", `${Math.max(6, dist / 18 + 4)}s`);
