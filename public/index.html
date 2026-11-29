@@ -207,7 +207,16 @@
   .photo-scroll::-webkit-scrollbar { display: none; }
   .photo-scroll img { display: block; width: 100%; height: auto; }
   .photo-empty { color: #aaa; font-size: 11px; font-weight: bold; text-align: center; padding-top: 70px; }
-  .photo-count { position: absolute; right: 6px; bottom: 5px; font-size: 9px; font-weight: bold;
+  /* 가운데 버튼: 화면에 맞춰 줄여 보기 (남는 곳은 검정) */
+  .photo-scroll.fit { overflow: hidden; display: flex; align-items: center; justify-content: center; }
+  .photo-scroll.fit img { width: 100%; height: 100%; object-fit: contain; }
+  /* 오른쪽 스크롤 바 (휴대폰에서도 항상 보이게 직접 그림) */
+  .pbar { position: absolute; right: 2px; top: 3px; bottom: 3px; width: 5px;
+    background: rgba(255,255,255,0.18); border-radius: 3px; touch-action: none; cursor: pointer; }
+  .pbar[hidden] { display: none; }
+  .pthumb { position: absolute; left: 0; width: 100%; min-height: 12px;
+    background: rgba(255,255,255,0.8); border-radius: 3px; box-shadow: 0 0 2px rgba(0,0,0,0.6); }
+  .photo-count { position: absolute; right: 11px; bottom: 5px; font-size: 9px; font-weight: bold;
     color: #fff; background: rgba(0,0,0,0.45); padding: 1px 5px; border-radius: 6px; pointer-events: none; }
 
   /* ================= 휠 버튼 (휠 중심 348, 807 / 반지름 216, 가운데 버튼 반지름 80) ================= */
@@ -339,6 +348,7 @@
     <div class="view" id="vAlbums"><div class="rows" id="albumRows"></div></div>
     <div class="view" id="vPhoto">
       <div class="photo-scroll" id="photoScroll"><img id="photoImg" alt=""><div class="photo-empty" id="photoEmpty" hidden>No photo yet.</div></div>
+      <div class="pbar" id="pbar" hidden><div class="pthumb" id="pthumb"></div></div>
       <div class="photo-count" id="photoCount"></div>
     </div>
 
@@ -1280,7 +1290,7 @@ function show(v) {
   if (v === "menu") renderMenu();
   if (v === "list") renderList();
   if (v === "settings") renderSettings();
-  if (v === "albums") { renderAlbums(); preloadSong(photoSong); }
+  if (v === "albums") { renderAlbums(); preloadFirstPhotos(); preloadSong(photoSong); }
   if (v === "photo") $("screenTitle").textContent = MEMBERS[photoMember].name;
   if (v === "now") requestAnimationFrame(refreshNowMarquees);
   if (v === "lyrics" && lyricsFor !== current) { $("lyrics").scrollTop = 0; lyricsFor = current; }
@@ -1316,11 +1326,25 @@ function preloadSong(si) {
     photoCache[url] = im;
   });
 }
+// 곡 목록에 들어오면 모든 곡의 첫 사진을 미리 받아 둠 → 어느 곡을 눌러도 바로 뜸
+function preloadFirstPhotos() {
+  PHOTO_SONGS.forEach((s, si) => {
+    const url = photoUrl(si, 0);
+    if (photoCache[url]) return;
+    const im = new Image(); im.decoding = "async"; im.src = url; photoCache[url] = im;
+  });
+}
+// 지금 곡을 다 받으면 앞뒤 곡도 이어서 미리 받아 둠
+function preloadNeighbors(si) {
+  const n = PHOTO_SONGS.length;
+  setTimeout(() => { preloadSong((si + 1) % n); preloadSong((si - 1 + n) % n); }, 400);
+}
 let photoReq = 0;
 function openPhoto() {
   const url = photoUrl(photoSong, photoMember);
   const req = ++photoReq;
   preloadSong(photoSong);
+  preloadNeighbors(photoSong);
   $("photoCount").textContent = `${photoMember + 1} / ${MEMBERS.length}`;
   if (view !== "photo") show("photo"); else $("screenTitle").textContent = MEMBERS[photoMember].name;
   const im = photoCache[url];
@@ -1330,12 +1354,14 @@ function openPhoto() {
     img.src = url; img.hidden = false;
     $("photoEmpty").hidden = true;
     $("photoScroll").scrollTop = 0;
+    requestAnimationFrame(updatePbar);
   };
   const fail = () => {
     if (req !== photoReq) return;
     $("photoImg").hidden = true;
     $("photoEmpty").textContent = "No photo yet.";
     $("photoEmpty").hidden = false;
+    updatePbar();
   };
   if (im.complete && im.naturalWidth) { swap(); return; }
   // 아직 받는 중이면 이전 사진을 잠깐 두고, 오래 걸릴 때만 Loading 표시
@@ -1348,6 +1374,42 @@ function openPhoto() {
   im.addEventListener("load", () => { clearTimeout(slow); swap(); }, { once: true });
   im.addEventListener("error", () => { clearTimeout(slow); fail(); }, { once: true });
 }
+/* 사진 크게/맞춰 보기 + 스크롤 바 */
+let photoFit = false;
+function togglePhotoFit() {
+  photoFit = !photoFit;
+  $("photoScroll").classList.toggle("fit", photoFit);
+  $("photoScroll").scrollTop = 0;
+  updatePbar();
+}
+function updatePbar() {
+  const sc = $("photoScroll"), bar = $("pbar"), th = $("pthumb");
+  const max = sc.scrollHeight - sc.clientHeight;
+  if (photoFit || max < 2 || $("photoImg").hidden) { bar.hidden = true; return; }
+  bar.hidden = false;
+  const trackH = bar.clientHeight;
+  const thumbH = Math.max(12, trackH * sc.clientHeight / sc.scrollHeight);
+  th.style.height = thumbH + "px";
+  th.style.top = ((trackH - thumbH) * sc.scrollTop / max) + "px";
+}
+$("photoScroll").addEventListener("scroll", updatePbar);
+$("photoImg").addEventListener("load", () => requestAnimationFrame(updatePbar));
+window.addEventListener("resize", updatePbar);
+// 스크롤 바를 직접 끌거나 눌러서 이동
+(function () {
+  const bar = $("pbar");
+  let dragging = false;
+  const moveTo = (clientY) => {
+    const sc = $("photoScroll"), r = bar.getBoundingClientRect();
+    const ratio = Math.min(1, Math.max(0, (clientY - r.top) / r.height));
+    sc.scrollTop = ratio * (sc.scrollHeight - sc.clientHeight);
+  };
+  bar.addEventListener("pointerdown", (e) => { dragging = true; bar.setPointerCapture(e.pointerId); moveTo(e.clientY); });
+  bar.addEventListener("pointermove", (e) => { if (dragging) moveTo(e.clientY); });
+  bar.addEventListener("pointerup", () => { dragging = false; });
+  bar.addEventListener("pointercancel", () => { dragging = false; });
+})();
+
 function stepPhoto(d) {
   photoMember = (photoMember + d + MEMBERS.length) % MEMBERS.length;
   openPhoto();
@@ -1411,7 +1473,7 @@ $("next").addEventListener("click", () => {
 $("center").addEventListener("click", () => {
   if (view === "menu") { MENU[menuHL].go(); return; }
   if (view === "albums") { photoMember = 0; openPhoto(); return; }
-  if (view === "photo") return;
+  if (view === "photo") { togglePhotoFit(); return; }
   if (view === "settings") { $("settingsRows").children[settingsHL].click(); return; }
   if (current === -1) { playIndex(0); return; }
   if (view === "now") show("lyrics");
