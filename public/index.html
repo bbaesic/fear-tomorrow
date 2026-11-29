@@ -202,7 +202,13 @@
   .text h3 { margin: 0 0 5px; font-size: 11px; white-space: normal; }
 
   /* Photos */
-  .photo { flex: 1; background: #000 center / contain no-repeat; }
+  /* Photos: 세로로 긴 사진은 스크롤해서 전체 보기 */
+  .photo-scroll { flex: 1; overflow-y: auto; background: #000; scrollbar-width: none; }
+  .photo-scroll::-webkit-scrollbar { display: none; }
+  .photo-scroll img { display: block; width: 100%; height: auto; }
+  .photo-empty { color: #aaa; font-size: 11px; font-weight: bold; text-align: center; padding-top: 70px; }
+  .photo-count { position: absolute; right: 6px; bottom: 5px; font-size: 9px; font-weight: bold;
+    color: #fff; background: rgba(0,0,0,0.45); padding: 1px 5px; border-radius: 6px; pointer-events: none; }
 
   /* ================= 휠 버튼 (휠 중심 348, 807 / 반지름 216, 가운데 버튼 반지름 80) ================= */
   .hit {
@@ -330,7 +336,11 @@
     <div class="view" id="vDesc"><div class="text" id="desc"><h3 id="descTitle"></h3><div id="descText"></div></div></div>
 
     <!-- Photos -->
-    <div class="view" id="vPhotos"><div class="photo" id="photo"></div></div>
+    <div class="view" id="vAlbums"><div class="rows" id="albumRows"></div></div>
+    <div class="view" id="vPhoto">
+      <div class="photo-scroll" id="photoScroll"><img id="photoImg" alt=""><div class="photo-empty" id="photoEmpty" hidden>No photo yet.</div></div>
+      <div class="photo-count" id="photoCount"></div>
+    </div>
 
     <!-- Extras -->
     <div class="view" id="vExtras"><div class="text" id="extras"></div></div>
@@ -387,6 +397,26 @@
 const ARTIST = "Fear Tomorrow";
 const ALBUM  = "Hours Before Tomorrow";
 const COVER  = "Hours Before Tomorrow cover.jpg";
+// Photos: public/photos 폴더 안의 사진 (파일명: 곡번호-곡이름-멤버이름.png)
+const PHOTO_DIR = "photos/";
+const PHOTO_EXT = ".png";
+const MEMBERS = [
+  { id: "robin", name: "Robin Stainway" },
+  { id: "zen",   name: "Zen Ibanez" },
+  { id: "jett",  name: "Jett Ovetion" },
+  { id: "fioco", name: "Fioco Gretsch" },
+  { id: "thies", name: "Thies Burmester" },
+];
+const PHOTO_SONGS = [
+  { title: "Pandemonium",        slug: "1-pandemonium" },
+  { title: "Afterdawn Syndrome", slug: "2-afterdawn-syndrome" },
+  { title: "Wick",               slug: "3-wick" },
+  { title: "Drunk Heart",        slug: "4-drunk-heart" },
+  { title: "Thousand Stars",     slug: "5-thousand-stars" },
+  { title: "Title) Detonation",  slug: "6-detonation" },
+  { title: "Overdrive",          slug: "7-overdrive" },
+];
+
 const EXTRAS = `Hours Before Tomorrow
 Fear Tomorrow
 
@@ -1137,7 +1167,6 @@ function paintCovers() {
   const url = `url("${coverSrc}")`;
   $("art").style.backgroundImage = url;
   $("menuArt").style.backgroundImage = url;
-  $("photo").style.backgroundImage = url;
 }
 const img = new Image();
 img.onload = paintCovers;
@@ -1168,7 +1197,7 @@ function fmt(s) {
 /* ---------- 메인 메뉴 ---------- */
 const MENU = [
   { label: "Music",         go: () => show("list") },
-  { label: "Photos",        go: () => show("photos") },
+  { label: "Photos",        go: () => show("albums") },
   { label: "Extras",        go: () => show("extras") },
   { label: "Settings",      go: () => show("settings") },
   { label: "Shuffle Songs", go: () => { shuffle = true; playIndex(randomIndex()); } },
@@ -1238,10 +1267,10 @@ function renderSettings() {
 /* ---------- 화면 전환 ---------- */
 const TITLES = {
   menu: "Fear Tomorrow", list: "Songs", now: "Now Playing", lyrics: "Lyrics",
-  desc: "About", photos: "Photos", extras: "Extras", settings: "Settings",
+  desc: "About", albums: "Photos", photo: "", extras: "Extras", settings: "Settings",
 };
 const VIEWS = { menu: "vMenu", list: "vList", now: "vNow", lyrics: "vLyrics",
-  desc: "vDesc", photos: "vPhotos", extras: "vExtras", settings: "vSettings" };
+  desc: "vDesc", albums: "vAlbums", photo: "vPhoto", extras: "vExtras", settings: "vSettings" };
 
 function show(v) {
   view = v;
@@ -1251,13 +1280,46 @@ function show(v) {
   if (v === "menu") renderMenu();
   if (v === "list") renderList();
   if (v === "settings") renderSettings();
+  if (v === "albums") renderAlbums();
+  if (v === "photo") $("screenTitle").textContent = MEMBERS[photoMember].name;
   if (v === "now") requestAnimationFrame(refreshNowMarquees);
   if (v === "lyrics" && lyricsFor !== current) { $("lyrics").scrollTop = 0; lyricsFor = current; }
   if (v === "desc" && descFor !== current) { $("desc").scrollTop = 0; descFor = current; }
 }
 
+/* ---------- Photos ---------- */
+let photoSong = 0, photoMember = 0;
+function renderAlbums() {
+  const box = $("albumRows");
+  box.innerHTML = "";
+  PHOTO_SONGS.forEach((s, i) => {
+    const row = document.createElement("div");
+    row.className = "row" + (i === photoSong ? " hl" : "");
+    row.innerHTML = `<span class="label"></span><span class="chev">&gt;</span>`;
+    row.querySelector(".label").textContent = s.title;
+    row.addEventListener("click", () => { photoSong = i; photoMember = 0; openPhoto(); });
+    box.appendChild(row);
+  });
+}
+function openPhoto() {
+  const s = PHOTO_SONGS[photoSong], m = MEMBERS[photoMember];
+  const img = $("photoImg");
+  $("photoEmpty").hidden = true;
+  img.hidden = false;
+  img.onerror = () => { img.hidden = true; $("photoEmpty").hidden = false; };
+  img.src = encodeURI(`${PHOTO_DIR}${s.slug}-${m.id}${PHOTO_EXT}`);
+  $("photoScroll").scrollTop = 0;
+  $("photoCount").textContent = `${photoMember + 1} / ${MEMBERS.length}`;
+  show("photo");
+}
+function stepPhoto(d) {
+  photoMember = (photoMember + d + MEMBERS.length) % MEMBERS.length;
+  openPhoto();
+}
+
 // 뒤로 가기: 가사·설명 → Now Playing → Songs → 메인 메뉴
 function goBack() {
+  if (view === "photo") { show("albums"); return; }
   if (view === "lyrics" || view === "desc") show("now");
   else if (view === "now") show("list");
   else if (view !== "menu") show("menu");
@@ -1299,17 +1361,21 @@ $("back").addEventListener("click", goBack);
 $("menu").addEventListener("click", goBack);
 $("play").addEventListener("click", togglePlay);
 $("prev").addEventListener("click", () => {
+  if (view === "photo") { stepPhoto(-1); return; }
   if (current === -1) return;
   if (audio.currentTime > 3) { audio.currentTime = 0; return; }
   playIndex(current <= 0 ? SONGS.length - 1 : current - 1);
 });
 $("next").addEventListener("click", () => {
+  if (view === "photo") { stepPhoto(1); return; }
   if (current === -1) { playIndex(0); return; }
   playIndex(nextIndex());
 });
 // 가운데 버튼
 $("center").addEventListener("click", () => {
   if (view === "menu") { MENU[menuHL].go(); return; }
+  if (view === "albums") { photoMember = 0; openPhoto(); return; }
+  if (view === "photo") return;
   if (view === "settings") { $("settingsRows").children[settingsHL].click(); return; }
   if (current === -1) { playIndex(0); return; }
   if (view === "now") show("lyrics");
