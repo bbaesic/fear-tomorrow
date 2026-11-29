@@ -242,7 +242,7 @@
     position: fixed;
     top: max(14px, env(safe-area-inset-top));
     left: 50%;
-    width: min(74vw, 290px);
+    width: min(80vw, 310px);
     transform: translate(-50%, -150%) rotate(var(--rot));
     opacity: 0;
     z-index: 50;
@@ -284,15 +284,16 @@
   }
   /* 싸인펜 질감 */
   .toast .t-head, .toast .t-body, .toast .t-tsun, .toast .t-sign, .toast .t-hint {
-    filter: url(#marker);
-    text-shadow: 0 0 0.6px currentColor;
+    /* 싸인펜 잉크가 살짝 번진 느낌 (선명도 유지) */
+    text-shadow: 0 0 0.4px currentColor, 0.3px 0.3px 0.8px rgba(70, 40, 120, 0.25);
+    -webkit-font-smoothing: antialiased;
   }
   .toast.show { transform: translate(-50%, 0) rotate(var(--rot)); opacity: 1; }
   .toast.dragging { transition: none; cursor: grabbing; }
   .toast .t-head { font-size: 18px; font-weight: 700; line-height: 1; margin-bottom: 4px; color: rgb(230, 90, 150); }
-  .toast .t-body { font-size: 16px; line-height: 1.3; font-weight: 700; }
+  .toast .t-body { font-size: 16px; line-height: 1.3; font-weight: 700; word-break: keep-all; }
   .toast .t-body .hi { color: rgb(230, 90, 150); }
-  .toast .t-tsun { font-size: 14px; margin-top: 4px; opacity: 0.85; }
+  .toast .t-tsun { word-break: keep-all; font-size: 14px; margin-top: 4px; opacity: 0.85; }
   .toast .t-sign { font-size: 15px; font-weight: 700; text-align: right; margin-top: 2px; }
   .toast .t-hint { font-size: 12px; text-align: center; opacity: 0.6; margin-top: 4px; }
 </style>
@@ -367,24 +368,9 @@
   <button class="hit h-center" id="center" aria-label="Select"></button>
 </div>
 
-<!-- 싸인펜 질감 필터 -->
-<svg width="0" height="0" style="position:absolute" aria-hidden="true">
-  <filter id="marker" x="-4%" y="-15%" width="108%" height="130%">
-    <!-- 획 가장자리를 살짝 거칠게 -->
-    <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="1" seed="2" result="noise"/>
-    <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
-    <!-- 잉크가 종이에 살짝 번지게 -->
-    <feGaussianBlur in="rough" stdDeviation="0.35" result="bleed"/>
-    <!-- 잉크 농도가 군데군데 다르게 -->
-    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="1" seed="8" result="n2"/>
-    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.55 0 0 0 1.18" result="density"/>
-    <feComposite in="bleed" in2="density" operator="in"/>
-  </filter>
-</svg>
-
 <div class="toast" id="toast" role="status">
   <div class="t-head">tip! ☆彡</div>
-  <div class="t-body">가운데 버튼 <span class="hi">한 번</span> 꾹~ 누르면 가사,<br><span class="hi">한 번 더</span> 꾹! 누르면 곡 설명 나와 ♪</div>
+  <div class="t-body">노래 들을 땐 가운데 버튼 <span class="hi">한 번</span> 꾹~ 가사,<br><span class="hi">한 번 더</span> 꾹! 곡 설명 ♪<br><span class="hi">사진</span> 볼 땐 꾹~ 하면 한눈에 쏙, 또 꾹 하면 크게!</div>
   <div class="t-tsun">...딱히 너 헤맬까 봐 써 둔 거 아니거든?!</div>
   <div class="t-sign">- Jett</div>
   <div class="t-hint">↑ 다 읽었으면 위로 휙 치워~</div>
@@ -1411,7 +1397,11 @@ window.addEventListener("resize", updatePbar);
 })();
 
 function stepPhoto(d) {
-  photoMember = (photoMember + d + MEMBERS.length) % MEMBERS.length;
+  // 마지막 멤버에서 ▶▶ → 다음 곡 첫 사진 / 첫 멤버에서 ◀◀ → 이전 곡 마지막 사진
+  const nM = MEMBERS.length, nS = PHOTO_SONGS.length;
+  photoMember += d;
+  if (photoMember >= nM) { photoMember = 0; photoSong = (photoSong + 1) % nS; }
+  if (photoMember < 0)   { photoMember = nM - 1; photoSong = (photoSong - 1 + nS) % nS; }
   openPhoto();
 }
 
