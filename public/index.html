@@ -223,7 +223,7 @@
   .h-center { left: 268px; top: 727px; width: 160px; height: 160px; }
   .h-center:active { background: radial-gradient(circle, rgba(0,0,0,0.12) 0%, rgba(0,0,0,0.04) 70%, rgba(0,0,0,0) 72%); }
 
-  /* ================= 제트의 구겨진 쪽지 (위로 밀면 사라짐) ================= */
+  /* ================= 제트의 접힌 쪽지 (위로 밀면 사라짐) ================= */
   .toast {
     --rot: -2.5deg;
     position: fixed;
@@ -234,42 +234,51 @@
     opacity: 0;
     z-index: 50;
     padding: 12px 15px 9px;
-    color: rgba(70, 40, 120, 0.62);           /* 보라 젤펜, 살짝 투명 */
+    color: rgb(70, 40, 120);                  /* 보라 젤펜 */
     font-family: "Gaegu", "Comic Sans MS", cursive;
     touch-action: none;
     user-select: none;
     cursor: grab;
     isolation: isolate;
-    /* 가장자리가 살짝 울퉁불퉁한 종이 */
-    clip-path: polygon(0% 2%, 6% 0%, 18% 1.5%, 31% 0.3%, 47% 1.8%, 62% 0.2%, 78% 1.6%, 91% 0.4%, 100% 1.8%,
-                       99.2% 22%, 100% 47%, 99.3% 71%, 100% 97%, 88% 99.4%, 72% 98.2%, 55% 100%, 37% 98.6%, 20% 99.8%, 4% 98.4%, 0% 100%,
-                       0.8% 74%, 0% 51%, 0.7% 26%);
+    /* 반듯한 종이, 오른쪽 아래 귀퉁이만 접힘 */
+    clip-path: polygon(0 0, 100% 0, 100% calc(100% - 18px), calc(100% - 18px) 100%, 0 100%);
     filter: drop-shadow(2px 5px 10px rgba(0,0,0,0.35));
     transition: transform 0.5s cubic-bezier(.2,.9,.3,1.1), opacity 0.5s;
   }
-  /* 종이 바탕 + 구김 결 + 접힌 자국 */
+  /* 종이 바탕: 네 번 접었다 편 자국(또렷한 접힘선) + 종이 결 */
   .toast::before {
     content: "";
     position: absolute; inset: 0;
     z-index: -1;
     background:
-      linear-gradient(118deg, rgba(0,0,0,0) 38%, rgba(0,0,0,0.07) 39.5%, rgba(255,255,255,0.35) 40.5%, rgba(0,0,0,0) 43%),
-      linear-gradient(64deg, rgba(0,0,0,0) 66%, rgba(0,0,0,0.06) 67.3%, rgba(255,255,255,0.3) 68.2%, rgba(0,0,0,0) 70.5%),
-      linear-gradient(8deg, rgba(0,0,0,0) 46%, rgba(0,0,0,0.05) 47%, rgba(255,255,255,0.25) 48%, rgba(0,0,0,0) 50%),
-      linear-gradient(rgba(255,246,250,0.45), rgba(255,246,250,0.45)),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.006 0.009' numOctaves='4' seed='4' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='white' surfaceScale='9' diffuseConstant='1'%3E%3CfeDistantLight azimuth='235' elevation='45'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='240' filter='url(%23c)'/%3E%3C/svg%3E") center / 100% 100%,
-      rgba(255, 246, 250, 1);
-    background-blend-mode: normal, normal, normal, normal, multiply, normal;
-    opacity: 0.88;
+      /* 세로 접힘선 */
+      linear-gradient(90deg, rgba(0,0,0,0.035) 0 49.6%, rgba(0,0,0,0.16) 49.8%, rgba(255,255,255,0.9) 50.1%, rgba(255,255,255,0.25) 50.5%, rgba(255,255,255,0) 100%),
+      /* 가로 접힘선 */
+      linear-gradient(180deg, rgba(255,255,255,0.18) 0 51.4%, rgba(0,0,0,0.15) 51.7%, rgba(255,255,255,0.85) 52.1%, rgba(0,0,0,0.04) 52.6% 100%),
+      /* 한쪽 모서리를 접었다 편 사선 자국 */
+      linear-gradient(35deg, rgba(0,0,0,0) 0 77.4%, rgba(0,0,0,0.12) 77.6%, rgba(255,255,255,0.75) 77.95%, rgba(0,0,0,0.03) 78.3% 100%),
+      /* 종이가 살짝 휘어 생기는 명암 */
+      radial-gradient(120% 90% at 25% 20%, rgba(255,255,255,0.35), rgba(0,0,0,0.05) 80%),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.3  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),
+      rgb(253, 247, 249);
+  }
+  /* 오른쪽 아래 모서리가 살짝 접힌 귀퉁이 */
+  .toast::after {
+    content: "";
+    position: absolute;
+    right: 0; bottom: 0;
+    width: 18px; height: 18px;
+    background: linear-gradient(315deg, rgba(0,0,0,0) 50%, rgb(232, 222, 227) 50%, rgb(244, 236, 240) 100%);
+    box-shadow: -1px -1px 2px rgba(0,0,0,0.12);
   }
   .toast.show { transform: translate(-50%, 0) rotate(var(--rot)); opacity: 1; }
   .toast.dragging { transition: none; cursor: grabbing; }
-  .toast .t-head { font-size: 18px; font-weight: 700; line-height: 1; margin-bottom: 4px; color: rgba(230, 90, 150, 0.7); }
+  .toast .t-head { font-size: 18px; font-weight: 700; line-height: 1; margin-bottom: 4px; color: rgb(230, 90, 150); }
   .toast .t-body { font-size: 16px; line-height: 1.3; font-weight: 700; }
-  .toast .t-body .hi { color: rgba(230, 90, 150, 0.78); }
+  .toast .t-body .hi { color: rgb(230, 90, 150); }
   .toast .t-tsun { font-size: 14px; margin-top: 4px; opacity: 0.85; }
   .toast .t-sign { font-size: 15px; font-weight: 700; text-align: right; margin-top: 2px; }
-  .toast .t-hint { font-size: 12px; text-align: center; opacity: 0.55; margin-top: 4px; }
+  .toast .t-hint { font-size: 12px; text-align: center; opacity: 0.6; margin-top: 4px; }
 </style>
 </head>
 <body>
@@ -415,7 +424,7 @@ It was always you`,
   {
     title: "Afterdawn Syndrome",
     file: "songs/2-Afterdawn Syndrome.Eng.mp3",
-    lyrics: `(Jett) Okay, okay~ everybody calm down, calm down. This is a medical situation, alright?
+    lyrics: `Jett) Okay, okay~ everybody calm down, calm down. This is a medical situation, alright?
 Symptom one, I just can't sleep
 I count the sheep, but the sheep are counting me
 Symptom two, I keep checking my phone
@@ -424,7 +433,7 @@ Symptom three, I keep staring at the door
 What's in that empty hall, what's it even for
 Doc says it's nothing, no big deal
 Never even seen your face, what's he know, for real
-(Jett) Yo, Thies~ that ain't insomnia, dude.
+Jett) Yo, Thies~ that ain't insomnia, dude.
 Even when the night swallows the sun, I'm awake
 Scared the sun is gonna take you (scared)
 Every symptom's got your name on it
@@ -437,7 +446,7 @@ Symptom five, I laugh alone like a lunatic
 At that thing you said that nobody else would get
 Last symptom, I keep your seat empty
 So what do you think all this is, huh?
-(Jett) Oh boy~ this one's a lost cause. Alright, next patient, please!
+Jett) Oh boy~ this one's a lost cause. Alright, next patient, please!
 Doc says it's nothing, no big deal
 Never even heard the way you talk
 Even when the night swallows the sun, I'm awake
@@ -455,7 +464,7 @@ Every symptom's got your name on it
 No pill works on me, not a bit
 Don't go, just stay until the night is through (stay with me)
 Let me be sick for you till the end
-(Jett) Go wash your feet and hit the sack, Thies`,
+Jett) Go wash your feet and hit the sack, Thies`,
     desc: `A song that likens feelings spreading through sleepless nights to a single 'syndrome.' 'Afterdawn Syndrome' is a coinage of the band's own, not a real condition, and the track is structured as a count of symptoms: insomnia, compulsively checking a phone, staring at a door in an empty hallway. A brisk 126 bpm post-punk rhythm and a relentlessly repeating bass riff stand in contrast to the heartsick lyrics. Bassist Jett adds narration throughout, playing a doctor in a mischievous voice run through an old AM radio effect.`
   },
   {
@@ -583,7 +592,7 @@ I ask for nothing
 just let your light be the last sight before my eyes close
 Rather than be the sun that lights up someone
 I'll be the darkness, even if I burn to death
-(Robin)
+Robin)
 Counting stars ain't the stars' job, that's on whoever's looking up
 Mirror says you're only dust? Dust lights up too, every speck, when the sun comes through
 You're the one who looked away, the light has never once let you go
@@ -669,7 +678,7 @@ Dead center in the blast radius
 nothing's left at all
 (Boom) the sky shatters white
 Fuse to the sky (fuse to the sky)
-(Zen)
+Zen)
 Light comes first.
 Then the sound.
 Then nothing.
@@ -769,7 +778,7 @@ Now I know
   {
     title: "Afterdawn Syndrome (Korean Ver.)",
     file: "songs/2-Afterdawn Syndrome.Kor.mp3",
-    lyrics: `(제트) 자자~ 다들 진정해, 진정. 이건 의료 상황이거든?
+    lyrics: `제트) 자자~ 다들 진정해, 진정. 이건 의료 상황이거든?
 첫 번째 증상, 잠이 안 오지
 양을 세는데 양이 나를 세는 것 같아
 두 번째 증상, 휴대폰을 열어 보지
@@ -778,7 +787,7 @@ Now I know
 텅 빈 복도에 뭐가 있다고 말야
 의사는 별거 아니래
 네 얼굴을 본 적도 없으면서
-(제트) 야, 티스~ 그거 불면증 아니거든?
+제트) 야, 티스~ 그거 불면증 아니거든?
 해가 밤에 삼켜져도 나는 깨어 있어
 해가 너를 데려갈까 겁이 나 (겁이 나)
 증상마다 네 이름이 붙어 있고
@@ -791,7 +800,7 @@ Now I know
 네가 해 준 아무도 모르는 말이잖아
 마지막 증상, 네 자리를 비워 두지
 너는 이게 다 뭐라고 생각해?
-(제트) 아이고~ 이건 가망이 없네. 자, 다음 환자 들어오세요!
+제트) 아이고~ 이건 가망이 없네. 자, 다음 환자 들어오세요!
 의사는 별거 아니래
 네 말투도 들어 본 적 없으면서
 해가 밤에 삼켜져도 나는 깨어 있어
@@ -809,7 +818,7 @@ Now I know
 어떤 약도 듣질 않잖아
 가지 마, 밤이 끝날 때까지만 있어 줘 (있어 줘)
 끝까지 널 앓게 해줘
-(제트) 발 닦고 잠이나 자라~ 티스.`,
+제트) 발 닦고 잠이나 자라~ 티스.`,
     desc: `잠 못 드는 밤마다 번지는 감정을 하나의 '증후군'에 빗댄 곡. 'Afterdawn Syndrome'은 실제로 존재하지 않는 밴드만의 신조어로, 불면과 휴대폰 확인, 빈 복도의 문을 바라보는 습관 등 증상을 하나씩 세어 가는 구성이 특징이다. 126bpm의 경쾌한 포스트 펑크 리듬과 집요하게 반복되는 베이스 리프가 애달픈 가사와 대비를 이룬다. 여기에 베이스 제트가 오래된 AM 라디오 효과를 입힌 장난스러운 목소리로 의사를 연기하며 곡 전반에 나레이션을 더했다.`
   },
   {
@@ -945,13 +954,15 @@ Now I know
 네 빛이 눈 감기 전 풍경이길
 누군가를 비추는 해보다
 타 죽어도 좋으니 어둠이 될게
-(로빈)
+로빈)
 별이 몇 개인지 세는 건 별이 하는 일이 아니라 올려다보는 쪽이 하는 일이야
 거울에 먼지밖에 없다고? 먼지도 창으로 들어온 햇빛 안에서는 하나하나 전부 보여
 못 본 척하는 건 네 쪽이지, 빛이 널 놓친 적은 한 번도 없어
 작은 걸 재는 건 그만해, 하중은 크기로 버티는 게 아니니까
 해가 되기 싫으면 별 해, 별은 어둠이 있어야 보이는 거니까 (Look up)
 지금 제일 먼저 눈에 걸리는 게 누군지 알아? 가장 반짝이는 건 너야
+작은 소원 하나
+하늘에 닿을까
 불꽃 하나면 돼
 네 손에 쥐어질
 아주 작은 것
@@ -1031,7 +1042,7 @@ Yeah, 바닥 밑엔 TNT
 남은 건 아무것도 없어
 (쾅) 하얗게 부서지는 하늘
 Fuse to the sky (fuse to the sky)
-(젠)
+젠)
 Light comes first.
 Then the sound.
 Then nothing.
