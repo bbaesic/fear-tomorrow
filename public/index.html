@@ -1280,7 +1280,7 @@ function show(v) {
   if (v === "menu") renderMenu();
   if (v === "list") renderList();
   if (v === "settings") renderSettings();
-  if (v === "albums") renderAlbums();
+  if (v === "albums") { renderAlbums(); preloadSong(photoSong); }
   if (v === "photo") $("screenTitle").textContent = MEMBERS[photoMember].name;
   if (v === "now") requestAnimationFrame(refreshNowMarquees);
   if (v === "lyrics" && lyricsFor !== current) { $("lyrics").scrollTop = 0; lyricsFor = current; }
@@ -1301,16 +1301,52 @@ function renderAlbums() {
     box.appendChild(row);
   });
 }
+function photoUrl(si, mi) {
+  return encodeURI(`${PHOTO_DIR}${PHOTO_SONGS[si].slug}-${MEMBERS[mi].id}${PHOTO_EXT}`);
+}
+// 곡을 열면 그 곡 멤버 5장을 미리 받아 둠 → 넘길 때 바로 뜸
+const photoCache = {};
+function preloadSong(si) {
+  MEMBERS.forEach((m, mi) => {
+    const url = photoUrl(si, mi);
+    if (photoCache[url]) return;
+    const im = new Image();
+    im.decoding = "async";
+    im.src = url;
+    photoCache[url] = im;
+  });
+}
+let photoReq = 0;
 function openPhoto() {
-  const s = PHOTO_SONGS[photoSong], m = MEMBERS[photoMember];
-  const img = $("photoImg");
-  $("photoEmpty").hidden = true;
-  img.hidden = false;
-  img.onerror = () => { img.hidden = true; $("photoEmpty").hidden = false; };
-  img.src = encodeURI(`${PHOTO_DIR}${s.slug}-${m.id}${PHOTO_EXT}`);
-  $("photoScroll").scrollTop = 0;
+  const url = photoUrl(photoSong, photoMember);
+  const req = ++photoReq;
+  preloadSong(photoSong);
   $("photoCount").textContent = `${photoMember + 1} / ${MEMBERS.length}`;
-  show("photo");
+  if (view !== "photo") show("photo"); else $("screenTitle").textContent = MEMBERS[photoMember].name;
+  const im = photoCache[url];
+  const swap = () => {
+    if (req !== photoReq) return;               // 그 사이 다른 멤버로 넘겼으면 무시
+    const img = $("photoImg");
+    img.src = url; img.hidden = false;
+    $("photoEmpty").hidden = true;
+    $("photoScroll").scrollTop = 0;
+  };
+  const fail = () => {
+    if (req !== photoReq) return;
+    $("photoImg").hidden = true;
+    $("photoEmpty").textContent = "No photo yet.";
+    $("photoEmpty").hidden = false;
+  };
+  if (im.complete && im.naturalWidth) { swap(); return; }
+  // 아직 받는 중이면 이전 사진을 잠깐 두고, 오래 걸릴 때만 Loading 표시
+  const slow = setTimeout(() => {
+    if (req !== photoReq) return;
+    $("photoImg").hidden = true;
+    $("photoEmpty").textContent = "Loading...";
+    $("photoEmpty").hidden = false;
+  }, 250);
+  im.addEventListener("load", () => { clearTimeout(slow); swap(); }, { once: true });
+  im.addEventListener("error", () => { clearTimeout(slow); fail(); }, { once: true });
 }
 function stepPhoto(d) {
   photoMember = (photoMember + d + MEMBERS.length) % MEMBERS.length;
