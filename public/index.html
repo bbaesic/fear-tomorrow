@@ -245,22 +245,20 @@
     filter: drop-shadow(2px 5px 10px rgba(0,0,0,0.35));
     transition: transform 0.5s cubic-bezier(.2,.9,.3,1.1), opacity 0.5s;
   }
-  /* 종이 바탕: 네 번 접었다 편 자국(또렷한 접힘선) + 종이 결 */
+  /* 종이 바탕: 살짝 구겨진 결 + 종이 결 (접힘은 오른쪽 아래 귀퉁이만) */
   .toast::before {
     content: "";
     position: absolute; inset: 0;
     z-index: -1;
     background:
-      /* 세로 접힘선 */
-      linear-gradient(90deg, rgba(0,0,0,0.035) 0 49.6%, rgba(0,0,0,0.16) 49.8%, rgba(255,255,255,0.9) 50.1%, rgba(255,255,255,0.25) 50.5%, rgba(255,255,255,0) 100%),
-      /* 가로 접힘선 */
-      linear-gradient(180deg, rgba(255,255,255,0.18) 0 51.4%, rgba(0,0,0,0.15) 51.7%, rgba(255,255,255,0.85) 52.1%, rgba(0,0,0,0.04) 52.6% 100%),
-      /* 한쪽 모서리를 접었다 편 사선 자국 */
-      linear-gradient(35deg, rgba(0,0,0,0) 0 77.4%, rgba(0,0,0,0.12) 77.6%, rgba(255,255,255,0.75) 77.95%, rgba(0,0,0,0.03) 78.3% 100%),
       /* 종이가 살짝 휘어 생기는 명암 */
-      radial-gradient(120% 90% at 25% 20%, rgba(255,255,255,0.35), rgba(0,0,0,0.05) 80%),
+      radial-gradient(120% 90% at 25% 20%, rgba(255,255,255,0.3), rgba(0,0,0,0.035) 85%),
+      /* 구김 결을 아주 옅게 */
+      linear-gradient(rgba(253,247,249,0.62), rgba(253,247,249,0.62)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.007 0.011' numOctaves='3' seed='9' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='white' surfaceScale='5' diffuseConstant='1'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='240' filter='url(%23c)'/%3E%3C/svg%3E") center / 100% 100%,
       url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='2' seed='3' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0.35  0 0 0 0 0.3  0 0 0 0 0.3  0 0 0 0.09 0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23g)'/%3E%3C/svg%3E"),
       rgb(253, 247, 249);
+    background-blend-mode: normal, normal, multiply, normal, normal;
   }
   /* 오른쪽 아래 모서리가 살짝 접힌 귀퉁이 */
   .toast::after {
@@ -270,6 +268,11 @@
     width: 18px; height: 18px;
     background: linear-gradient(315deg, rgba(0,0,0,0) 50%, rgb(232, 222, 227) 50%, rgb(244, 236, 240) 100%);
     box-shadow: -1px -1px 2px rgba(0,0,0,0.12);
+  }
+  /* 싸인펜 질감 */
+  .toast .t-head, .toast .t-body, .toast .t-tsun, .toast .t-sign, .toast .t-hint {
+    filter: url(#marker);
+    text-shadow: 0 0 0.6px currentColor;
   }
   .toast.show { transform: translate(-50%, 0) rotate(var(--rot)); opacity: 1; }
   .toast.dragging { transition: none; cursor: grabbing; }
@@ -345,6 +348,21 @@
   <button class="hit h-play"   id="play"   aria-label="Play / Pause"></button>
   <button class="hit h-center" id="center" aria-label="Select"></button>
 </div>
+
+<!-- 싸인펜 질감 필터 -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <filter id="marker" x="-4%" y="-15%" width="108%" height="130%">
+    <!-- 획 가장자리를 살짝 거칠게 -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.5" numOctaves="1" seed="2" result="noise"/>
+    <feDisplacementMap in="SourceGraphic" in2="noise" scale="0.9" xChannelSelector="R" yChannelSelector="G" result="rough"/>
+    <!-- 잉크가 종이에 살짝 번지게 -->
+    <feGaussianBlur in="rough" stdDeviation="0.35" result="bleed"/>
+    <!-- 잉크 농도가 군데군데 다르게 -->
+    <feTurbulence type="fractalNoise" baseFrequency="0.07" numOctaves="1" seed="8" result="n2"/>
+    <feColorMatrix in="n2" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 0 0 0  -0.55 0 0 0 1.18" result="density"/>
+    <feComposite in="bleed" in2="density" operator="in"/>
+  </filter>
+</svg>
 
 <div class="toast" id="toast" role="status">
   <div class="t-head">tip! ☆彡</div>
