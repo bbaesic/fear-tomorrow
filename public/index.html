@@ -308,6 +308,23 @@
   .toast .t-tsun { word-break: keep-all; font-size: 14px; margin-top: 4px; opacity: 0.85; }
   .toast .t-sign { font-size: 15px; font-weight: 700; text-align: right; margin-top: 2px; padding-right: 14px; }
   .toast .t-hint { font-size: 12px; text-align: center; opacity: 0.6; margin-top: 4px; }
+
+  /* 티스의 쪽지: 하늘빛 미색 종이 + 미드나잇 블루 잉크 */
+  .toast.thies { --rot: 2deg; color: rgb(32, 48, 92); }
+  .toast.thies::before {
+    background:
+      radial-gradient(120% 90% at 25% 20%, rgba(255,255,255,0.35), rgba(0,0,0,0.03) 85%),
+      linear-gradient(rgba(241,247,252,0.62), rgba(241,247,252,0.62)),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='240' viewBox='0 0 360 240' preserveAspectRatio='none'%3E%3Cfilter id='c' x='0' y='0' width='100%' height='100%'%3E%3CfeTurbulence type='turbulence' baseFrequency='0.007 0.011' numOctaves='3' seed='4' result='n'/%3E%3CfeDiffuseLighting in='n' lighting-color='white' surfaceScale='5' diffuseConstant='1'%3E%3CfeDistantLight azimuth='235' elevation='55'/%3E%3C/feDiffuseLighting%3E%3C/filter%3E%3Crect width='360' height='240' filter='url(%23c)'/%3E%3C/svg%3E") center / 100% 100%,
+      rgb(241, 247, 252);
+    background-blend-mode: normal, normal, multiply, normal;
+  }
+  .toast.thies::after { background: linear-gradient(315deg, rgba(0,0,0,0) 50%, rgb(214, 226, 238) 50%, rgb(232, 240, 248) 100%); }
+  .toast.thies .t-head, .toast.thies .t-body .hi { color: rgb(74, 138, 206); }
+  .toast.thies .t-head, .toast.thies .t-body, .toast.thies .t-tsun, .toast.thies .t-sign {
+    text-shadow: 0 0 0.4px currentColor, 0.3px 0.3px 0.8px rgba(32, 48, 92, 0.22);
+  }
+  .toast.thies .t-close { border-color: rgba(32, 48, 92, 0.7); color: rgb(32, 48, 92); }
 </style>
 </head>
 <body>
@@ -390,12 +407,12 @@
   <div class="t-sign">- Jett</div>
 </div>
 
-<div class="toast" id="toastPhoto" role="status">
+<div class="toast thies" id="toastPhoto" role="status">
   <button class="t-close" aria-label="닫기">✕</button>
-  <div class="t-head">tip! ☆彡</div>
-  <div class="t-body"><span class="hi">사진</span> 볼 땐 가운데 버튼 꾹~ 하면 한눈에 쏙,<br>또 꾹 하면 크게!</div>
-  <div class="t-tsun">...딱히 너 헤맬까 봐 써 둔 거 아니거든?!</div>
-  <div class="t-sign">- Jett</div>
+  <div class="t-head">tip.</div>
+  <div class="t-body">사진 볼 때 가운데 버튼을 <span class="hi">한 번</span> 누르면 한눈에 보여요.<br><span class="hi">한 번 더</span> 누르면 다시 크게 볼 수 있어요.</div>
+  <div class="t-tsun">…너무 오래 보진 말아 주세요. 조금 부끄러우니까.</div>
+  <div class="t-sign">- Thies</div>
 </div>
 
 <audio id="audio" preload="metadata"></audio>
