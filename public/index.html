@@ -73,6 +73,7 @@
     letter-spacing: -0.1px;
   }
   .topbar .title { max-width: 150px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+  .topbar .title.marquee { max-width: 190px; text-overflow: clip; }
   .back {
     position: absolute;
     left: 2px; top: 0;
@@ -1446,6 +1447,7 @@ const VIEWS = { menu: "vMenu", musicAlbums: "vMusicAlbums", list: "vList", now: 
 function show(v) {
   view = v;
   Object.entries(VIEWS).forEach(([k, id]) => $(id).classList.toggle("on", k === v));
+  $("screenTitle").classList.remove("marquee", "scroll");
   $("screenTitle").textContent = TITLES[v];
   $("back").classList.toggle("hidden", v === "menu");
   if (v === "menu") renderMenu();
@@ -1454,7 +1456,7 @@ function show(v) {
   if (v === "settings") renderSettings();
   if (v === "photoAlbums") { renderPhotoAlbums(); preloadFirstPhotos(); showToast("toastPhoto"); }
   if (v === "albums") { renderAlbums(); $("screenTitle").textContent = PHOTO_ALBUMS[photoAlbum].title; preloadSong(photoSong); }
-  if (v === "photo") $("screenTitle").textContent = MEMBERS[photoMember].name;
+  if (v === "photo") setPhotoTitle();
   if (v === "now") requestAnimationFrame(refreshNowMarquees);
   if (v === "lyrics" && lyricsFor !== current) { $("lyrics").scrollTop = 0; lyricsFor = current; }
   if (v === "desc" && descFor !== current) { $("desc").scrollTop = 0; descFor = current; }
@@ -1476,8 +1478,9 @@ function renderPhotoAlbums() {
 }
 function openPhotoAlbum(ai) {
   photoAlbum = ai;
-  if (PHOTO_SONGS[photoSong].album !== ai) photoSong = PHOTO_SONGS.findIndex((s) => s.album === ai);
-  show("albums");
+  photoSong = PHOTO_SONGS.findIndex((s) => s.album === ai);
+  photoMember = 0;
+  openPhoto();
 }
 function renderAlbums() {
   const box = $("albumRows");
@@ -1521,13 +1524,24 @@ function preloadNeighbors(si) {
   setTimeout(() => { preloadSong((si + 1) % n); preloadSong((si - 1 + n) % n); }, 400);
 }
 let photoReq = 0;
+function setPhotoTitle() {
+  const el = $("screenTitle");
+  el.innerHTML = "<span></span>";
+  el.firstElementChild.textContent = `${PHOTO_SONGS[photoSong].title} / ${MEMBERS[photoMember].name}`;
+  el.classList.add("marquee");
+  requestAnimationFrame(() => runMarquee(el));
+}
 function openPhoto() {
   const url = photoUrl(photoSong, photoMember);
   const req = ++photoReq;
   preloadSong(photoSong);
   preloadNeighbors(photoSong);
-  $("photoCount").textContent = `${photoMember + 1} / ${MEMBERS.length}`;
-  if (view !== "photo") show("photo"); else $("screenTitle").textContent = MEMBERS[photoMember].name;
+  {
+    const inAlbum = PHOTO_SONGS.filter((s) => s.album === PHOTO_SONGS[photoSong].album).length * MEMBERS.length;
+    const first = PHOTO_SONGS.findIndex((s) => s.album === PHOTO_SONGS[photoSong].album);
+    $("photoCount").textContent = `${(photoSong - first) * MEMBERS.length + photoMember + 1} / ${inAlbum}`;
+  }
+  if (view !== "photo") show("photo"); else setPhotoTitle();
   const im = photoCache[url];
   const swap = () => {
     if (req !== photoReq) return;               // 그 사이 다른 멤버로 넘겼으면 무시
@@ -1602,7 +1616,7 @@ function stepPhoto(d) {
 
 // 뒤로 가기: 가사·설명 → Now Playing → Songs → 메인 메뉴
 function goBack() {
-  if (view === "photo") { photoAlbum = PHOTO_SONGS[photoSong].album; show("albums"); return; }
+  if (view === "photo") { photoAlbum = PHOTO_SONGS[photoSong].album; show("photoAlbums"); return; }
   if (view === "albums") { show("photoAlbums"); return; }
   if (view === "lyrics" || view === "desc") show("now");
   else if (view === "now") { if (current >= 0) musicAlbum = SONGS[current].album; show("list"); }
