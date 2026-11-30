@@ -6,7 +6,7 @@
 <title>Fear Tomorrow</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Gaegu:wght@400;700&family=Nanum+Pen+Script&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
   button { touch-action: manipulation; }
@@ -310,7 +310,13 @@
   .toast .t-hint { font-size: 12px; text-align: center; opacity: 0.6; margin-top: 4px; }
 
   /* 티스의 쪽지: 하늘빛 미색 종이 + 미드나잇 블루 잉크 */
-  .toast.thies { --rot: 2deg; color: rgb(32, 48, 92); }
+  .toast.thies { --rot: 2deg; color: rgb(32, 48, 92); font-family: "Nanum Pen Script", "Segoe Script", cursive; }
+  /* 티스: 어른스러운 손글씨 (가늘고 길쭉한 펜글씨, 굵게 쓰지 않음) */
+  .toast.thies .t-head { font-size: 24px; font-weight: 400; letter-spacing: 0.02em; }
+  .toast.thies .t-body { font-size: 21px; font-weight: 400; line-height: 1.25; letter-spacing: 0.01em; }
+  .toast.thies .t-tsun { font-size: 19px; opacity: 0.9; }
+  .toast.thies .t-sign { font-size: 21px; font-weight: 400; font-style: italic; }
+  .toast.thies .t-close { font-family: "Gaegu", "Comic Sans MS", cursive; }
   .toast.thies::before {
     background:
       radial-gradient(120% 90% at 25% 20%, rgba(255,255,255,0.35), rgba(0,0,0,0.03) 85%),
