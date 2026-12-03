@@ -331,6 +331,16 @@
     text-shadow: 0 0 0.4px currentColor, 0.3px 0.3px 0.8px rgba(32, 48, 92, 0.22);
   }
   .toast.thies .t-close { border-color: rgba(32, 48, 92, 0.7); color: rgb(32, 48, 92); }
+
+  /* Extras: 앨범 소개 */
+  #extras { white-space: normal; padding: 6px 8px 10px; }
+  .ex-album { padding: 4px 0 8px; border-bottom: 1px solid #ddd; margin-bottom: 6px; }
+  .ex-head { display: flex; gap: 7px; align-items: center; margin-bottom: 5px; }
+  .ex-cover { width: 34px; height: 34px; flex: 0 0 34px; background: #333 center / cover no-repeat; box-shadow: 0 1px 2px rgba(0,0,0,0.3); }
+  .ex-title { font-size: 11.5px; font-weight: bold; }
+  .ex-tag { font-size: 9px; font-weight: bold; color: #2a6fc9; margin-top: 1px; }
+  .ex-desc { font-size: 10.5px; line-height: 1.5; word-break: keep-all; }
+  .ex-foot { font-size: 9.5px; color: #777; text-align: center; white-space: pre-line; padding-top: 2px; }
 </style>
 </head>
 <body>
@@ -464,17 +474,20 @@ const PHOTO_ALBUMS = [
 // 사진 넘김용으로 전부 한 줄로 이어 붙임: Stardust 5장 → Hours Before Tomorrow 첫 사진 → …
 const PHOTO_SONGS = PHOTO_ALBUMS.flatMap((a, ai) => a.songs.map((s) => ({ ...s, album: ai })));
 
-const EXTRAS = `NEW · Stardust
-Christmas Single · 2 Songs
-
-Hours Before Tomorrow
-Fear Tomorrow
-
-14 Songs
-7 English Ver. · 7 Korean Ver.
-Title) Detonation
-
-Hartwell, NJ · 2003
+// Extras: 앨범 소개 (위에서부터 순서대로 나옴)
+const EXTRAS = [
+  {
+    title: "Stardust",
+    tag: "NEW · Christmas Single · 2 Songs",
+    desc: "썰매 종소리와 하이게인 기타 위에, 돌아갈 곳을 찾아 별을 따라가는 이야기를 담은 피어 투모로우의 크리스마스 싱글.",
+  },
+  {
+    title: "Hours Before Tomorrow",
+    tag: "1st Album · 14 Songs · Title) Detonation",
+    desc: "내일이 오기 직전의 위태로운 시간들을 2003년의 서늘한 공기 속에 일곱 곡으로 엮어 낸 피어 투모로우의 첫 앨범.",
+  },
+];
+const EXTRAS_FOOT = `Hartwell, NJ · 2003
 for On Tomorrow.`;
 
 // 앨범 (Music·Photos 목록 순서. 신곡 Stardust가 맨 위)
@@ -1747,7 +1760,24 @@ function fit() {
 window.addEventListener("resize", fit);
 
 $("bodyImg").src = PLAYER_IMG;
-$("extras").textContent = EXTRAS;
+// Extras 앨범 소개 그리기
+(function () {
+  const box = $("extras");
+  const covers = [SD_COVER_ENG, COVER_ENG];
+  EXTRAS.forEach((a, i) => {
+    const sec = document.createElement("div");
+    sec.className = "ex-album";
+    sec.innerHTML = `<div class="ex-head"><div class="ex-cover"></div><div><div class="ex-title"></div><div class="ex-tag"></div></div></div><div class="ex-desc"></div>`;
+    sec.querySelector(".ex-cover").style.backgroundImage = `url("${covers[i] || COVER_ENG}")`;
+    sec.querySelector(".ex-title").textContent = a.title;
+    sec.querySelector(".ex-tag").textContent = a.tag;
+    sec.querySelector(".ex-desc").textContent = a.desc;
+    box.appendChild(sec);
+  });
+  const foot = document.createElement("div");
+  foot.className = "ex-foot"; foot.textContent = EXTRAS_FOOT;
+  box.appendChild(foot);
+})();
 paintCovers();
 fit();
 show("menu");
