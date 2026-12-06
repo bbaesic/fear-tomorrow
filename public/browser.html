@@ -435,7 +435,7 @@ function toggleDD(e,el){e.stopPropagation();const d=document.getElementById('dd'
 function closeDD(){document.getElementById('dd').classList.remove('on');ddM=null;document.querySelectorAll('#menubar>span').forEach(x=>x.classList.remove('open'));}
 document.addEventListener('click',closeDD);
 function togglePane(){document.getElementById('pane').classList.toggle('on');}
-document.getElementById('favlist').innerHTML=Object.keys(SITES).map(k=>`<div class="it" onclick="nav('${k}')"><span class="fi"></span>${SITES[k].title}<span class="ko">${SITES[k].ko}</span></div>`).join('');
+document.getElementById('favlist').innerHTML=Object.keys(SITES).map(k=>`<div class="it" onclick="document.getElementById('pane').classList.remove('on');nav('${k}')"><span class="fi"></span>${SITES[k].title}<span class="ko">${SITES[k].ko}</span></div>`).join('');
 nav('home');
 </script>
 <script>window.addEventListener("message",function(e){var d=e.data||{};if(window.parent!==window&&e.source!==window.parent&&(d.ft==="play"||d.ft==="stop"))window.parent.postMessage(d,"*");});</script>
