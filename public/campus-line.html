@@ -29,7 +29,7 @@
   .catname{font-size:16px;font-weight:bold;color:var(--blue);border-bottom:2px solid var(--blue);margin:0 0 8px;padding-bottom:2px;}
   table.post{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:10px;background:var(--g);padding:2px;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);}
   .post th{background:var(--g);text-align:left;padding:4px 6px;font-size:12px;color:var(--blue);}
-  .post th .meta{float:right;font-weight:normal;font-size:10px;color:#404040;}
+  .post th .meta{display:block;text-align:right;margin-top:2px;font-weight:normal;font-size:10px;color:#404040;}
   .post td{padding:6px 8px;vertical-align:top;background:var(--g);}
   .body{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);}
   .sticky th{background:var(--g);color:var(--blue);}
@@ -92,7 +92,7 @@ const sticky=P("[ADMIN] Board Rules — READ BEFORE POSTING","[관리자] 게시
 "1. 실명 금지. 성은 좀 유명한 사람만 됨 / 2. 키보드 배틀 금지 / 3. FT 멤버 \"솔로냐\"고 그만 물어봐. 우리도 몰라. 아무도 몰라");
 
 const daily={
-1:P("grilled cheese + tomato soup on day 1 of finals. they KNOW ♥","기말 첫날에 그릴드 치즈랑 토마토 수프. 식당이 우리 맘을 앎 ♥",
+1:P("grilled cheese + tomato soup on day 1 of finals. they KNOW ♥︎","기말 첫날에 그릴드 치즈랑 토마토 수프. 식당이 우리 맘을 앎 ♥︎",
 "comfort food before my stats final. if i fail at least i was warm","통계 기말 전에 위로 음식. 망해도 따뜻하게 망함",
 [C("the spaghetti meatballs at dinner BOUNCE. i tested it. don't ask","저녁 미트볼 스파게티 미트볼 튕김. 실험해 봄. 묻지 마"),
  C("library crew assemble @ midnight, free coffee w/ student ID. w00t","도서관 밤샘팟 자정에 집합, 학생증 내면 커피 무료. 와아")]),
@@ -136,7 +136,7 @@ P("arch dept Stainway, what's under the sleeves?? o_O","건축과 스테인웨�
  C("he held the studio door for me once without looking up. i think about it daily","나 고개도 안 들고 설계실 문 잡아 준 적 있음. 매일 생각함")],true),
 "DAILY",
 P("humanities blonde \"siren\" — anyone actually made eye contact??","인문대 금발 세이렌, 눈 마주친 사람 있음??",
-"sat behind him in Lit 210 ALL semester and only saw the back of his head. good head tho ♥","문학 210 한 학기 내내 뒤에 앉았는데 뒤통수만 봄. 뒤통수는 예쁨 ♥",
+"sat behind him in Lit 210 ALL semester and only saw the back of his head. good head tho ♥︎","문학 210 한 학기 내내 뒤에 앉았는데 뒤통수만 봄. 뒤통수는 예쁨 ♥︎",
 [C("he looked at me once in the library and i forgot my own student ID number. that's hot","도서관에서 한 번 눈 마주쳤는데 내 학번 까먹음. 개쩖"),
  C("DON'T call him siren to his face. trust me. just don't go there","면전에서 세이렌이라고 부르지 마. 진짜. 그 얘긴 꺼내지도 마"),
  C("borrowed his notes once. his handwriting looks like a 50 yr old professor's. i was not ready","노트 한 번 빌렸는데 글씨가 50살 교수님 글씨임. 마음의 준비가 안 됐었음"),
@@ -144,7 +144,7 @@ P("humanities blonde \"siren\" — anyone actually made eye contact??","인문�
 P("FT's Stainway vs SSU's Fender. tallest hottest guy on campus. GO","FT 스테인웨이 vs SSU 펜더. 캠퍼스 제일 크고 잘생긴 남자. 시작",
 "one is 6'5 and looks like he'd fight god. one is 6'3 and looks like he'd buy you lunch","한 명은 196에 신이랑 싸울 것 같음. 한 명은 190에 점심 사 줄 것 같음",
 [C("fender. he has DIMPLES. case closed","펜더. 보조개 있음. 끝"),
- C("stainway. danger is a personality ♥","스테인웨이. 위험한 게 매력임 ♥"),
+ C("stainway. danger is a personality ♥︎","스테인웨이. 위험한 게 매력임 ♥︎"),
  C("uhh guys he's literally reading this [:rolleyes:]","저기 얘들아 그 사람 지금 이거 읽고 있어 [:rolleyes:]",
    [C("WHICH ONE","누구 말하는 건데")])],true)
 ],
@@ -224,7 +224,7 @@ P("NEED RIDE → Detroit area, 12/19 or 12/20","카풀 구함 → 디트로이�
 [C("ask FT's Stainway, he's from there","FT 스테인웨이한테 물어봐, 거기 출신임",
    [C("ask him YOURSELF","네가 물어봐")])]),
 P("NEED RIDE → Vermont, 12/19","카풀 구함 → 버몬트, 12/19",
-"two people. one is VERY tall, he'll need the whole back seat sorry. we'll bring maple candy ♥","두 명이에요. 한 명이 엄청 커서 뒷좌석 다 차지해요 죄송해요. 메이플 사탕 가져갈게요 ♥",
+"two people. one is VERY tall, he'll need the whole back seat sorry. we'll bring maple candy ♥︎","두 명이에요. 한 명이 엄청 커서 뒷좌석 다 차지해요 죄송해요. 메이플 사탕 가져갈게요 ♥︎",
 [C("lol the cherry bomb twins","ㅋㅋ 체리 밤 쌍둥이네"),
  C("the short one fell asleep at the bus stop yesterday so maybe also bring a blanket","작은 쪽이 어제 버스 정류장에서 잠들었으니까 담요도 챙겨")],true),
 P("splitting a rental → Pacific Northwest","렌터카 나눠 탈 사람 → 태평양 북서부",
@@ -287,7 +287,7 @@ function cm(c,lvl){let h=`<div class="c ${lvl?'r':''}"><span class="who">ㄴ Ano
  c.r.forEach(x=>h+=cm(x,1));return h;}
 function post(p,cls){
  if(p.poll) return pollHTML(p);
- return `<table class="post ${cls||''}"><tr><th>${fx(p.t)}${p.n?'<span class="new">NEW!</span>':''}<span class="meta">Posted by ${cls==='sticky'?'ADMIN':'Anonymous'}</span><span class="ko">${fx(p.tk)}</span></th></tr>
+ return `<table class="post ${cls||''}"><tr><th>${fx(p.t)}${p.n?'<span class="new">NEW!</span>':''}<span class="ko">${fx(p.tk)}</span><span class="meta">Posted by ${cls==='sticky'?'ADMIN':'Anonymous'}</span></th></tr>
  <tr><td class="body"><div class="txt">${fx(p.b)}</div><span class="ko">${fx(p.bk)}</span></td></tr>
  ${p.c.length?`<tr><td class="cmts">${p.c.map(x=>cm(x,0)).join('')}</td></tr>`:''}</table>`;}
 
