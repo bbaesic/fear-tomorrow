@@ -42,8 +42,7 @@
   .r{margin-left:22px;}
   .new{color:#f00;font-weight:bold;font-size:10px;margin-left:4px;animation:blink 1s steps(1) infinite;}
   @keyframes blink{50%{visibility:hidden}}
-  .smile{display:inline-block;width:13px;height:13px;border-radius:50%;background:#ffd400;border:1px solid #000;vertical-align:-3px;position:relative;}
-  .smile:after{content:attr(data-f);position:absolute;left:0;right:0;top:-1px;text-align:center;font-size:9px;font-weight:bold;color:#000;font-family:Arial;}
+  .smile{width:15px;height:15px;vertical-align:-3px;margin:0 1px;image-rendering:pixelated;}
   .poll{width:100%;margin:4px 0;}
   .votebtn{font-family:"Galmuri11",monospace;font-size:12px;padding:3px 14px;background:var(--g);cursor:pointer;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo);}
   .votebtn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);}
@@ -281,8 +280,8 @@ P("SERVICE: walkman/discman broken?","서비스: 워크맨·디스크맨 고장 
 ]
 };
 
-const smileMap={":lol:":"D",":eek:":"O",":rolleyes:":"~"};
-function fx(s){return s.replace(/\[(:\w+:)\]/g,(m,k)=>`<span class="smile" data-f="${smileMap[k]||':)'}" title="${k}"></span>`);}
+const smileMap={":lol:": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAnElEQVR4Xq2T0Q2AMAhExRi30J86iYM7if64CCZUKNgzqYn3SfPg5JA6LAZletaeBYH4qFFKVjPGw4ygalpuIlx/Pxooj9MWGDdVXYlDhXO7lB9pXItHrRXbwX+TXWQ/TP6qQQFkC8kv1WCJiFG87hspJmuwLIqo2+cZTlzOs8pfW8WogLxdzTrYfruuN+m2qXVh/sJ+u22vpr/qAl98LEbKzkWhAAAAAElFTkSuQmCC", ":eek:": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAkUlEQVR4XpVSWw7AIAgby26y+x/Js7DAQCtgok32saa1vOiqwQVNkYuEmrhlK72dS4+oJ37cMmcaxWPv/Yk8qiUaAQUvQrpTH2BCVLyYpbwOTEEgb3r2shUnqdhzOeHV5B1T8tTjWM3y4dIsRpxD/HfIwAhTdmB6KpMldadsPLVpZSt4qm4niI5uuzxyvF9A0n4dmzmODDsefgAAAABJRU5ErkJggg==", ":rolleyes:": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAhUlEQVR4Xq1TWw7AIAiTZTfZ/Y+0s2CYwnguezXxw8ZaiggtByY0eM4Thwj3KIVNONFoMWai4DYuMaYkJFdZtOfl+blvS7j6AUhsykXMekWHTn7Gw+AMEJo6Qib8qqusGlbxnzO/BgeUpqlhCODy+a1N5mq6KnBmuHLU0BP222ybV7vzqzphrDfuO9i2dwAAAABJRU5ErkJggg=="};
+function fx(s){return s.replace(/\[(:\w+:)\]/g,(m,k)=>smileMap[k]?`<img class="smile" src="${smileMap[k]}" alt="${k}" title="${k}">`:m);}
 function cm(c,lvl){let h=`<div class="c ${lvl?'r':''}"><span class="who">ㄴ Anonymous:</span> ${fx(c.t)}<span class="ko">${fx(c.k)}</span></div>`;
  c.r.forEach(x=>h+=cm(x,1));return h;}
 function post(p,cls){
