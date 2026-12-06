@@ -111,7 +111,7 @@ window.addEventListener('message',e=>{const d=e.data||{};let k=null;for(const x 
  if(d.ft==='focus'){focusW(k);closeStart();}
  else if(d.ft==='close')closeW(k);else if(d.ft==='min')minW(k);else if(d.ft==='max')maxW(k);
  else if(d.ft==='dragstart'){if(W[k].max)return;focusW(k);drag={k,x:d.x,y:d.y,l:parseFloat(W[k].el.style.left),t:parseFloat(W[k].el.style.top)};document.body.classList.add('dragging');}
- else if(d.ft==='drag'&&drag&&drag.k===k){W[k].el.style.left=(drag.l+(d.x-drag.x)/SCALE)+'px';W[k].el.style.top=Math.max(0,Math.min(sh()-60,drag.t+(d.y-drag.y)/SCALE))+'px';}
+ else if(d.ft==='drag'&&drag&&drag.k===k){if(!(mobile()&&(k==='player'||k==='recycle')))W[k].el.style.left=(drag.l+(d.x-drag.x)/SCALE)+'px';W[k].el.style.top=Math.max(0,Math.min(sh()-60,drag.t+(d.y-drag.y)/SCALE))+'px';}
  else if(d.ft==='dragend'){drag=null;document.body.classList.remove('dragging');}
  else if(d.ft==='size'&&d.h){const w=W[k].el,vh=sh()-32;const h=Math.min(d.h,vh);w.style.height=h+'px';if(mobile())w.style.top=Math.round((vh-h)/2)+'px';}
  else if(d.ft==='openfile'&&k==='recycle'){openFile(d.i,d.title,d.ic);}
