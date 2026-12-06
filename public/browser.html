@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Internet Explorer</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<style>
+  html,body{margin:0;height:100%;background:#000;font-family:Tahoma,"MS Sans Serif",sans-serif;font-size:11px;}
+  .ko{display:block;font-family:Gulim,"굴림",Dotum,sans-serif;font-size:10px;color:#5a5a5a;font-weight:normal;margin-top:1px;}
+  .win{position:absolute;inset:8px;display:flex;flex-direction:column;background:#c0c0c0;border:2px solid #0000ff;overflow:hidden;}
+  .tb{background:#0000ff;color:#fff;font-weight:bold;font-size:12px;padding:3px 6px;display:flex;align-items:center;gap:6px;}
+  .tb .ie{width:15px;height:15px;border-radius:50%;background:#fff;color:#0000ff!important;border:1px solid #fff;font-family:Georgia,serif;font-style:italic;color:#fff;font-size:11px;line-height:13px;text-align:center;}
+  .tb .t{flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .tb .bt{display:flex;gap:2px;} .tb .bt span{width:16px;height:14px;border:1px solid #000;background:#c0c0c0;color:#000;text-align:center;line-height:15px;font-size:10px;}
+  .tb .bt span.x{background:#ff0000;color:#fff;}
+  .menu{display:flex;gap:0;padding:1px 2px;border-bottom:1px solid #808080;position:relative;}
+  .menu>span{padding:2px 7px;cursor:default;}
+  .menu>span:hover,.menu>span.open{background:#0000ff;color:#fff;}
+  .dd{display:none;position:absolute;top:20px;background:#fff;border:1px solid #000;z-index:20;min-width:240px;padding:2px 0;}
+  .dd.on{display:block;}
+  .dd div{padding:4px 22px 4px 26px;cursor:default;white-space:nowrap;position:relative;color:#000;}
+  .dd div:hover{background:#0000ff;color:#fff;}
+  .dd div .fi{position:absolute;left:6px;top:4px;width:13px;height:12px;background:#0000ff;border-radius:50%;}
+  .dd hr{border:none;border-top:1px solid #aca899;margin:3px 2px;}
+  .tools{display:flex;align-items:center;gap:2px;padding:3px 4px;border-bottom:1px solid #808080;flex-wrap:wrap;}
+  .tool{display:flex;align-items:center;gap:3px;padding:2px 5px;border:1px solid transparent;border-radius:3px;cursor:default;}
+  .tool:hover{border-color:#000;}
+  .tool.dis{opacity:.4;}
+  .tool .g{width:20px;height:20px;line-height:20px;overflow:hidden;flex:none;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-weight:bold;font-size:12px;}
+  .g.back,.g.fwd{background:#00a000;} .g.stop{background:#ff0000;border-radius:0!important;}
+  .g.ref{background:#0000ff;} .g.hm{background:#ffff00;color:#000!important;border-radius:0!important;}
+  .g.srch{background:#0000ff;} .g.fav{background:#ffff00;color:#000!important;}
+  .sep{width:1px;height:22px;background:#808080;margin:0 3px;}
+  .addr{display:flex;align-items:center;gap:4px;padding:2px 4px;border-bottom:1px solid #808080;}
+  .addr input{flex:1;font-family:Tahoma,sans-serif;font-size:11px;border:2px inset #fff;padding:2px 4px;}
+  .go{display:flex;align-items:center;gap:3px;padding:1px 6px;border:1px solid transparent;cursor:default;}
+  .go:hover{border-color:#000;}
+  .go b{width:14px;height:14px;background:#00a000;color:#fff;font-size:9px;text-align:center;line-height:14px;}
+  .main{flex:1;display:flex;min-height:0;}
+  .favpane{width:180px;background:#fff;border-right:2px solid #0000ff;display:none;flex-direction:column;}
+  .favpane.on{display:flex;}
+  .favpane .h{background:#0000ff;color:#fff;padding:3px 6px;font-weight:bold;display:flex;justify-content:space-between;}
+  .favpane .it{padding:4px 8px 4px 24px;cursor:pointer;position:relative;}
+  .favpane .it:hover{text-decoration:underline;color:#0033cc;}
+  .favpane .it .fi{position:absolute;left:6px;top:4px;width:13px;height:12px;background:#0000ff;border-radius:50%;}
+  .view{flex:1;background:#fff;position:relative;min-width:0;}
+  .view iframe{border:none;width:100%;height:100%;display:block;background:#000;}
+  .page{position:absolute;inset:0;overflow:auto;}
+  .status{display:flex;border-top:1px solid #808080;padding:2px 4px;gap:6px;}
+  .status span{border:1px inset #fff;padding:0 4px;}
+  .status .s1{flex:1;} .status .zone{display:flex;align-items:center;gap:4px;}
+  /* start page */
+  .home{background:#000;color:#fff;min-height:100%;font-family:"Times New Roman",Times,serif;font-size:13px;text-align:center;padding:30px 12px;box-sizing:border-box;}
+  .home .lg{font-family:"Times New Roman",serif;font-weight:bold;font-size:44px;color:#fff;letter-spacing:-1px;}
+  .home .lg span{background:#0000ff;padding:0 6px;}
+  .home .tag{font-family:"Courier New",monospace;font-size:12px;margin:4px 0 18px;}
+  .sbox{position:relative;display:inline-block;width:min(420px,92%);text-align:left;}
+  .sbox input{width:100%;box-sizing:border-box;font-family:"Courier New",monospace;font-size:14px;padding:4px;border:2px inset #888;}
+  .sug{display:none;position:absolute;left:0;right:0;top:100%;background:#fff;border:1px solid #000;color:#000;z-index:5;font-family:Arial,sans-serif;font-size:12px;}
+  .sug.on{display:block;}
+  .sug .sh{background:#ececec;color:#555;font-size:10px;padding:2px 6px;}
+  .sug div.o{padding:4px 6px;cursor:pointer;}
+  .sug div.o:hover{background:#316ac5;color:#fff;}
+  .sbtn{font-family:"Courier New",monospace;font-weight:bold;font-size:12px;background:#c0c0c0;color:#000;border:2px outset #fff;padding:2px 12px;margin:10px 4px 0;cursor:pointer;}
+  .home .links{margin-top:26px;font-family:"Courier New",monospace;font-size:12px;}
+  .home .links a{color:#fff;margin:0 6px;}
+  .home .news{margin:24px auto 0;max-width:420px;text-align:left;border:2px solid #0000ff;}
+  .home .news .h{background:#0000ff;font-family:"Courier New",monospace;font-weight:bold;padding:2px 6px;}
+  .home .news div.i{padding:4px 6px;border-bottom:1px solid #0000ff;}
+  .home .news div.i:last-child{border-bottom:none;}
+  .home .news a{color:#fff;cursor:pointer;}
+  .home .foot{margin-top:24px;font-family:"Courier New",monospace;font-size:10px;color:#888;}
+  /* results */
+  .res{background:#000;color:#fff;min-height:100%;font-family:"Times New Roman",serif;font-size:13px;padding:12px 16px;box-sizing:border-box;}
+  .res .top{display:flex;align-items:center;gap:8px;border-bottom:2px solid #0000ff;padding-bottom:8px;flex-wrap:wrap;}
+  .res .top .lg{font-weight:bold;font-size:22px;} .res .top .lg span{background:#0000ff;padding:0 4px;}
+  .res .top input{font-family:"Courier New",monospace;font-size:13px;padding:2px;border:2px inset #888;width:min(260px,60vw);}
+  .res .cnt{font-family:"Courier New",monospace;font-size:11px;margin:8px 0 12px;color:#aaa;}
+  .r{margin-bottom:14px;max-width:560px;}
+  .r a{color:#6f9bff;font-size:15px;text-decoration:underline;cursor:pointer;}
+  .r .u{font-family:"Courier New",monospace;font-size:11px;color:#3cc43c;}
+  .r .d{font-size:12px;color:#ddd;}
+  .err{background:#fff;color:#000;min-height:100%;font-family:Tahoma,sans-serif;padding:20px;box-sizing:border-box;}
+  .err h1{font-family:Tahoma,sans-serif;font-size:16px;font-weight:bold;display:flex;gap:8px;align-items:center;}
+  .err h1:before{content:"i";width:26px;height:26px;border-radius:50%;background:#1f5fd0;color:#fff;font-family:Georgia,serif;font-style:italic;text-align:center;line-height:26px;flex:none;}
+  .err hr{border:none;border-top:1px solid #aca899;}
+  .err ul{font-size:11px;}
+  @media (max-width:560px){ .win{inset:0;border-radius:0;} .favpane{position:absolute;left:0;top:0;bottom:0;z-index:4;} }
+
+  /* Campus Line colors + depth */
+  .win,.menu,.tools,.addr,.status,.dd,.favpane{font-family:"Galmuri11","Galmuri9",Tahoma,sans-serif;}
+  .win{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px 0 #808080;border-radius:0;}
+  .tb{background:linear-gradient(90deg,#000080 0%,#2a3fd6 45%,#8fb4f0 85%,#c8d8f8 100%);border-radius:0;padding:5px 8px;font-size:13px;}
+  .tb .ie{background:#0033ff;color:#fff!important;border:none;width:18px;height:18px;line-height:18px;box-shadow:0 2px 0 #000040;}
+  .tb .bt span{width:16px;height:14px;line-height:12px;border:2px solid;border-color:#fff #000 #000 #fff;border-radius:0;background:#c0c0c0;color:#000;font-weight:bold;box-shadow:none;}
+  .tb .bt span.x{background:#c0c0c0;color:#000;}
+  .menu{background:#c0c0c0;border-bottom:2px solid #808080;}
+  .menu>span{border-radius:4px;margin:1px;}
+  .menu>span:hover,.menu>span.open{background:#0033ff;color:#fff;}
+  .dd{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;border-radius:0;box-shadow:none;}
+  .dd div:hover{background:#0033ff;}
+  .tools{background:#c0c0c0;border-bottom:2px solid #808080;padding:5px 6px;gap:4px;}
+  .tool{border:none;border-radius:0;padding:2px 4px;background:none;box-shadow:none;}
+  .tool:hover{background:none;text-decoration:underline;}
+  .tool:active .g{transform:translateY(2px);box-shadow:none;}
+  .tool.dis{opacity:.45;}
+  .tool .g{width:22px;height:22px;line-height:1;border-radius:50%!important;border:none;box-shadow:0 2px 0 #000040;font-size:11px;color:#fff;}
+  .tool .g.back,.tool .g.fwd{background:#00b000;} .tool .g.stop{background:#ff0000;} .tool .g.ref,.tool .g.srch{background:#0000ff;} .tool .g.hm,.tool .g.fav{background:#ffcc00;color:#000!important;} .tool .g.hm{padding:0;} .tool .g.fav{font-size:13px!important;}
+  .sep{background:#808080;width:2px;height:26px;}
+  .addr{background:#c0c0c0;border-bottom:2px solid #808080;padding:4px 6px;}
+  .addr input{border:2px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #000;border-radius:0;padding:2px 4px;background:#fff;}
+  .go{border:2px solid;border-color:#fff #000 #000 #fff;border-radius:0;background:#c0c0c0;color:#000;padding:1px 6px;box-shadow:none;}
+  .go b{background:#00b000;color:#fff;border-radius:50%;}
+  .favpane{background:#c0c0c0;border-right:2px solid #808080;}
+  .favpane .h{background:linear-gradient(90deg,#000080,#2a3fd6 45%,#8fb4f0);}
+  .favpane .it{background:#fff;margin:3px 5px;border:none;border-radius:6px;box-shadow:0 2px 0 #808080;}
+  .favpane .it .fi,.dd div .fi{background:#0033ff;}
+  .status{background:#c0c0c0;border-top:2px solid #808080;}
+  .status span{border:2px solid;border-color:#808080 #fff #fff #808080;border-radius:0;background:none;padding:0 4px;box-shadow:none;}
+
+  /* start page + results: Campus Line style */
+  .home,.res{background:#000!important;font-family:"Galmuri11","Galmuri9","Courier New",monospace!important;color:#000!important;}
+  .home{padding:16px 10px!important;}
+  .cbox{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px 0 #808080;padding:4px;max-width:520px;margin:0 auto 8px;text-align:left;}
+  .cin{background:#c0c0c0;border:2px solid;border-color:#808080 #fff #fff #808080;padding:8px;}
+  .chead{background:linear-gradient(90deg,#000080 0%,#2a3fd6 45%,#8fb4f0 85%,#c8d8f8 100%);color:#fff;padding:10px 12px;border:2px solid;border-color:#808080 #fff #fff #808080;margin-bottom:4px;}
+  .chead .lg{font-family:"Galmuri11",monospace;font-size:26px;font-weight:bold;color:#fff;letter-spacing:1px;}
+  .chead .lg span{background:none;padding:0;}
+  .chead .tag{font-size:11px;color:#fff;margin:2px 0 0;}
+  .home .ko,.res .ko{color:#000!important;font-size:10px;}
+  .sbox input,.res .top input{border:2px solid!important;border-color:#808080 #fff #fff #808080!important;box-shadow:inset 1px 1px 0 #000;background:#fff;font-family:"Galmuri11",monospace!important;}
+  .sbtn{font-family:"Galmuri11",monospace!important;background:#c0c0c0!important;border:2px solid!important;border-color:#fff #000 #000 #fff!important;box-shadow:inset -1px -1px 0 #808080;}
+  .sug{border:2px solid #000!important;font-family:"Galmuri11",monospace!important;}
+  .sug .sh{background:#c0c0c0!important;color:#000!important;}
+  .sug div.o:hover{background:#0033ff!important;}
+  .home .foot{color:#c0c0c0!important;}
+  .res{padding:12px!important;}
+  .res .cnt{color:#000!important;}
+  .r{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;padding:6px 8px;max-width:none!important;}
+  .r a{color:#0033ff!important;font-size:13px!important;font-weight:bold;}
+  .r .d{color:#000!important;}
+  .r .u{color:#000080!important;}
+
+  /* Campus Line button format, no hover effects */
+  .menu{gap:3px;padding:3px 4px;}
+  .menu>span{font-family:"Galmuri11",monospace;font-size:12px;padding:2px 8px;background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px 0 #808080;border-radius:0;margin:0;}
+  .menu>span:hover{background:#c0c0c0;color:#000;}
+  .menu>span.open{background:#d8d8d8;color:#000;font-weight:bold;border-color:#000 #fff #fff #000;box-shadow:inset 1px 1px 0 #808080;}
+  .tools{gap:3px;}
+  .tool{background:none;border:none;box-shadow:none;padding:2px 4px;font-family:"Galmuri11",monospace;font-size:12px;}
+  .tool:hover{background:none;text-decoration:none;}
+  .tool:active .g{transform:none;}
+  .dd div:hover{background:transparent;color:#000;}
+  .dd div{border-bottom:1px solid #808080;}
+  .favpane .it:hover{text-decoration:none;color:#000;}
+  .tool .g{font-family:Arial,"Segoe UI Symbol",sans-serif!important;font-size:13px!important;font-weight:bold;}
+  .tool .g.fav{font-size:15px!important;}
+  .favpane{background:#c0c0c0;border-right:2px solid;border-color:#808080;padding:0;}
+  .favpane .h{background:linear-gradient(90deg,#000080,#2a3fd6 45%,#8fb4f0);border:none;}
+  #favlist{background:#fff;margin:4px;border:2px solid;border-color:#808080 #fff #fff #808080;box-shadow:inset 1px 1px 0 #000;flex:1;overflow:auto;padding:2px 0;}
+  .favpane .it{background:none;margin:0;border:none;border-radius:0;box-shadow:none;padding:3px 6px 3px 24px;font-family:"Galmuri11",Tahoma,sans-serif;font-size:11px;color:#000;}
+  .favpane .it .fi{border-radius:0!important;width:10px;height:12px;background:#fff!important;border:1px solid #000;left:6px;top:4px;}
+  .favpane .it .fi:after{content:"e";position:absolute;left:1px;top:0;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:10px;line-height:11px;color:#0033ff;}
+  .favpane .it .ko{color:#000;}
+
+  /* classic dropdowns + dialogs */
+  .dd{min-width:220px;padding:2px;}
+  .dd div{border-bottom:none!important;padding:3px 20px 3px 24px;font-family:"Galmuri11",Tahoma,sans-serif;font-size:11px;}
+  .dd div.dis{color:#808080;text-shadow:1px 1px 0 #fff;}
+  .dd div .ck{position:absolute;left:8px;top:3px;}
+  .dd div .sc{float:right;margin-left:18px;}
+  .dd div .fi{border-radius:0!important;width:10px;height:12px;background:#fff!important;border:1px solid #000;left:6px;top:3px;}
+  .dd div .fi,.favpane .it .fi{background:url(data:image/png;base64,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) center/14px 14px no-repeat!important;border:none!important;width:14px!important;height:14px!important;}
+  .dd div .fi:after,.favpane .it .fi:after{content:none!important;}
+  .xx:after{content:"e";position:absolute;left:1px;top:0;font-family:Georgia,serif;font-style:italic;font-weight:bold;font-size:10px;line-height:11px;color:#0033ff;}
+  .dd hr{border:none;border-top:1px solid #808080;border-bottom:1px solid #fff;margin:3px 1px;}
+  .dlgbg{display:none;position:absolute;inset:0;z-index:40;align-items:center;justify-content:center;}
+  .dlgbg.on{display:flex;}
+  .dlg{background:#c0c0c0;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px 0 #808080;width:300px;max-width:90%;font-family:"Galmuri11",Tahoma,sans-serif;font-size:11px;color:#000;}
+  .dlg .dt{background:linear-gradient(90deg,#000080 0%,#2a3fd6 45%,#8fb4f0 85%,#c8d8f8 100%);color:#fff;font-weight:bold;padding:3px 4px;display:flex;justify-content:space-between;align-items:center;}
+  .dlg .dt b{background:#c0c0c0;color:#000;border:2px solid;border-color:#fff #000 #000 #fff;width:14px;height:12px;line-height:10px;text-align:center;font-size:10px;cursor:pointer;}
+  .dlg .db{padding:12px;display:flex;gap:10px;align-items:flex-start;}
+  .dlg .ic{flex:none;width:30px;height:30px;border-radius:50%;color:#fff;font:bold 18px Arial;text-align:center;line-height:30px;}
+  .dlg .ic.i{background:#0000ff;} .dlg .ic.w{background:#ffcc00;color:#000;border-radius:0;clip-path:polygon(50% 0,100% 100%,0 100%);line-height:36px;} .dlg .ic.e{background:#ff0000;}
+  .dlg .ko{display:block;color:#000;font-size:10px;margin-top:2px;}
+  .dlg pre{background:#fff;border:2px solid;border-color:#808080 #fff #fff #808080;padding:4px;margin:6px 0 0;font-size:10px;white-space:pre-wrap;max-height:150px;overflow:auto;}
+  .dlg .bb{text-align:center;padding:0 0 10px;}
+  .dlg .bb span{display:inline-block;min-width:60px;padding:2px 8px;border:2px solid;border-color:#fff #000 #000 #fff;box-shadow:inset -1px -1px 0 #808080;outline:1px solid #000;cursor:pointer;}
+  .prog{height:12px;border:2px solid;border-color:#808080 #fff #fff #808080;background:#fff;margin-top:6px;}
+  .prog i{display:block;height:100%;width:3%;background:repeating-linear-gradient(90deg,#000080 0 8px,#fff 8px 10px);}
+
+  /* translations lighter than English everywhere in the browser chrome pages */
+  #view .ko,.dlg .ko,.dd .ko{color:#666!important;}
+  #view .dark .ko{color:#9a9a9a!important;}
+  #view .darkpink .ko{color:#b0849a!important;}
+  .qx{position:absolute;right:4px;top:50%;transform:translateY(-50%);width:16px;height:16px;display:flex;align-items:center;justify-content:center;font:bold 13px Arial,sans-serif;color:#000;background:#c0c0c0;border:1px solid;border-color:#fff #000 #000 #fff;cursor:pointer;line-height:1;z-index:2;}
+  .qx:active{border-color:#000 #fff #fff #000;}
+</style>
+<style>html,body{background:transparent!important;overflow:hidden!important}</style>
+<script>(function(){var P=window.parent;if(P===window)return;
+function send(m){m.ftwin=1;P.postMessage(m,'*');}
+addEventListener('pointerdown',function(){send({ft:'focus'});},true);
+function setup(){var main=document.querySelector('.win');if(!main)return;var tb=main.querySelector('.tb');
+ main.style.left='0';main.style.top='0';main.style.right='0';main.style.bottom='0';main.style.transform='none';main.style.width='100%';main.style.height='100%';main.style.boxSizing='border-box';main.style.inset='0';
+ var btns=tb.querySelectorAll('.bt > span');
+ btns.forEach(function(b){var t=b.textContent.trim();var act=(t==='_')?'min':(t==='x'||t==='X'||t==='\\u00d7')?'close':'max';
+  b.addEventListener('click',function(e){e.stopImmediatePropagation();e.preventDefault();send({ft:act});},true);
+  b.removeAttribute('onclick');});
+ tb.addEventListener('pointerdown',function(e){if(e.target.closest('.bt > span'))return;e.stopImmediatePropagation();try{tb.setPointerCapture(e.pointerId);}catch(_){}
+  send({ft:'dragstart',x:e.screenX,y:e.screenY});
+  function mv(ev){send({ft:'drag',x:ev.screenX,y:ev.screenY});}
+  function up(){tb.removeEventListener('pointermove',mv);tb.removeEventListener('pointerup',up);send({ft:'dragend'});}
+  tb.addEventListener('pointermove',mv);tb.addEventListener('pointerup',up);},true);}
+if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',setup);else setup();})();</script>
+</head>
+<body>
+<div class="win">
+  <div class="tb"><img src="data:image/png;base64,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" style="width:18px;height:18px;vertical-align:middle;flex:none" alt=""><span class="t" id="ttl">Havenwood Start Page - Microsoft Internet Explorer</span><span class="bt"><span>_</span><span>&#9633;</span><span class="x">x</span></span></div>
+  <div class="menu" id="menubar"><span data-m="file" onclick="toggleDD(event,this)">File</span><span data-m="edit" onclick="toggleDD(event,this)">Edit</span><span data-m="view" onclick="toggleDD(event,this)">View</span><span id="favm" data-m="fav" onclick="toggleDD(event,this)">Favorites</span><span data-m="tools" onclick="toggleDD(event,this)">Tools</span><span data-m="help" onclick="toggleDD(event,this)">Help</span>
+    <div class="dd" id="dd"></div></div>
+  <div class="tools">
+    <div class="tool" id="bBack" onclick="back()"><span class="g back">&#9664;</span><span class="lab">Back</span></div>
+    <div class="tool" id="bFwd" onclick="fwd()"><span class="g fwd">&#9654;</span></div>
+    <div class="tool" onclick="stopIt()"><span class="g stop">&#10005;</span></div>
+    <div class="tool" onclick="reload()"><span class="g ref">&#8635;</span></div>
+    <div class="tool" onclick="nav('home')"><span class="g hm"><svg width="12" height="12" viewBox="0 0 12 12" style="display:block"><path d="M6 1 L11 6 H9.5 V11 H7 V8 H5 V11 H2.5 V6 H1 Z" fill="#000"/></svg></span></div>
+    <span class="sep"></span>
+    <div class="tool" onclick="nav('home');setTimeout(()=>{const q=document.getElementById('q');if(q)q.focus();},50)"><span class="g srch">&#9906;</span><span class="lab">Search</span></div>
+    <div class="tool" onclick="togglePane()"><span class="g fav">&#9733;</span><span class="lab">Favorites</span></div>
+  </div>
+  <div class="addr">Address <input id="url" onkeydown="if(event.key==='Enter')goUrl()"><span class="go" onclick="goUrl()"><b>&#8594;</b> Go</span></div>
+  <div class="main">
+    <div class="favpane" id="pane"><div class="h">Favorites <span style="cursor:pointer" onclick="togglePane()">x</span></div><div id="favlist"></div></div>
+    <div class="view" id="view"></div>
+  </div>
+  <div class="dlgbg" id="dlgbg" onclick="if(event.target===this)closeDlg()"><div class="dlg" id="dlg"></div></div>
+  <div class="status"><span class="s1" id="st">Done</span><span class="zone">Internet</span></div>
+</div>
+<script>
+const SITES={
+ lantern:{url:"http://www.lanternroom.net/",file:"lantern.html",title:"THE LANTERN ROOM :: live music",ko:"공연장"},
+ campus:{url:"http://campusline.havenwood.edu/board/",file:"campus-line.html",title:"Campus Line :: Havenwood Anonymous Board",ko:"익명 게시판"},
+ lj:{url:"http://community.livejournal.com/ontomorrow_hq/",file:"livejournal.html",title:"ontomorrow_hq - LiveJournal",ko:"팬 커뮤니티"},
+ chron:{url:"http://chronicle.havenwood.edu/",file:"chronicle.html",title:"The Havenwood Chronicle :: Online Edition",ko:"교내 신문"},
+ aim:{url:"http://www.aim.com/express/",file:"aim.html",title:"AIM Express",ko:"메신저"}
+};
+const HIST_Q=["fear tomorrow seeds release","lantern room jan 9 tickets","havenwood campus line","ontomorrow livejournal","havenwood chronicle dining menu","aim express login","fear tomorrow bassist","thies burmester lyrics"];
+// result: [title, url, snippet_en, snippet_ko, target]  target: site key | 'err'
+const R={
+ seeds_lr:["THE LANTERN ROOM :: live music","www.lanternroom.net/","FRI 01.09.2004 FEAR TOMORROW — SEEDS release show. doors 7pm · $5 · all ages. SELLING FAST...","공연장. 1월 9일 피어 투모로우 SEEDS 발매 공연","lantern"],
+ lj_rumor:["[RUMOR] NEW RECORD?!?! Lantern Room 01.09?!?! somebody HOLD ME - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","the Lantern Room calendar has FT on FRI 01.09.2004 and it says \"RELEASE SHOW.\" record store guy said three songs...","팬 커뮤 글: 신보 소문","lj"],
+ ch_lineup:["Lantern Room winter lineup: FT 01.09, SSU 01.17, CBR 01.23 - The Havenwood Chronicle","chronicle.havenwood.edu/culture","The Lantern Room has confirmed three student shows for January. Doors at 7 p.m. All ages. $5 at the door.","교내 신문 기사: 랜턴 룸 1월 일정","chron"],
+ spin:["Spin Cycle Records - Main St. - New Arrivals","www.spincyclerecords.com/new.html","Fear Tomorrow - Hours Before Tomorrow (restocked AGAIN). SEEDS CD single: ask at counter, Jan only...","레코드 가게 신보 안내","err"],
+ lj_trade:["[TRADE] halloween show recording!! - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","recorded the 10/31 Lantern Room show from the balcony on my minidisc. you can hear EVERYTHING...","팬 커뮤 글: 공연 녹음 교환","lj"],
+ lr_tix:["THE LANTERN ROOM :: info","www.lanternroom.net/info","Tickets: $5 at the door, cash only. Doors 7pm (unless listed). No crowd surfing (we mean it this time).","공연장 안내: 현장 5달러, 현금만","lantern"],
+ cl_coffee:["someone took 6 free coffees at once. SIR - Campus Line","campusline.havenwood.edu/board/hot","last free coffee night of finals and this guy just stacks them like legos... lol that's SSU's drummer...","익명 게시판 글: 무료 커피 여섯 잔","campus"],
+ cl_sleeve:["arch dept Stainway, what's under the sleeves?? o_O - Campus Line","campusline.havenwood.edu/board/hot","pulled an all-nighter in the studio for finals and he was there at 5am. AGAIN...","익명 게시판 글: 스테인웨이 소매","campus"],
+ cl_siren:["humanities blonde \"siren\" — anyone actually made eye contact?? - Campus Line","campusline.havenwood.edu/board/hot","sat behind him in Lit 210 ALL semester and only saw the back of his head...","익명 게시판 글: 세이렌","campus"],
+ cl_pocket:["Chronicle reporter Ovetion sighting #47 - Campus Line","campusline.havenwood.edu/board/sightings","tiny redhead sprinting across the quad w/ a tape recorder yelling \"NO COMMENT IS A COMMENT!!\"... pocket sized","익명 게시판 글: 오베이션 목격담","campus"],
+ ch_menu:["Today's Menu - The Havenwood Chronicle","chronicle.havenwood.edu/","Havenwood Dining Hall. Finals week: free late-night coffee Mon–Thu with student ID. RAMEN NIGHT Wednesday...","교내 신문: 오늘의 학식","chron"],
+ dining:["Havenwood University Dining Services - Hours","dining.havenwood.edu/hours.html","Weekend: brunch & lunch only. No dinner Saturday or Sunday. Meal plan questions: ext. 4410.","학교 식당 운영 시간: 주말 저녁 없음","err"],
+ ch_indie:["Is the indie band scene catching fire again on campus? - The Havenwood Chronicle","chronicle.havenwood.edu/culture","...Bring earplugs. The bassist is very good. [DESK MEMO: Ovetion. YOU are the bassist.]","교내 신문 기사: 인디 밴드 신 (베이시스트 칭찬 몰래 넣음)","chron"],
+ ch_corr:["Corrections - The Havenwood Chronicle","chronicle.havenwood.edu/","the bassist of Fear Tomorrow was described as \"5 foot 2.\" He is 5 foot 6. (Correction requested by the reporter. Repeatedly.)","교내 신문 정정 보도: 168cm","chron"],
+ lj_peanut:["[REVIEW] Jett's bass line = DAEBAK + HE NAMED IT PEANUT - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","HE NAMED HIS BASS PEANUT. PEANUT!!!!! i heard him say \"c'mon Peanut\" into the mic by accident...","팬 커뮤 후기: 베이스 이름이 피넛","lj"],
+ aim_jett:["j3tt_ov - AIM Buddy Info","www.aim.com/express/","Away: NOT waiting for a reply. for real. brb — Warning Level: 40%","메신저 프로필: 제트 (경고 40%)","aim"],
+ lr_stool:["THE LANTERN ROOM :: guestbook","www.lanternroom.net/guestbook","to the staff: please put a step stool by the merch table for the bassist... we'll look into the step stool.","공연장 방명록: 베이시스트용 발판","lantern"],
+ ch_thies:["Humanities student Burmester's lyrics drawn from tragic plays draw attention - The Havenwood Chronicle","chronicle.havenwood.edu/humanities","the chorus as \"the voice that sees everything and can change nothing.\" [PHOTO REMOVED AT THE SUBJECT'S REQUEST]","교내 신문 기사: 비극 희곡 모티브 가사","chron"],
+ ch_fine:["Library fines hit a record high; one student owes $14.70 - The Havenwood Chronicle","chronicle.havenwood.edu/humanities","a Humanities student who has kept a 1961 translation of Sophocles for nine weeks... return the book, siren","교내 신문 기사: 소포클레스 연체료","chron"],
+ libcat:["Havenwood Library Catalog - Sophocles. The Three Theban Plays (1961)","library.havenwood.edu/catalog?id=882.01","Status: CHECKED OUT — OVERDUE (63 days). 1 hold.","도서관 목록: 소포클레스, 연체 63일","err"],
+ lj_review:["[REVIEW] halloween show — Thies' falsetto→rasp switch gave me CHILLS - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","in Thousand Stars his voice went from this fragile little falsetto to FULL RASP in like ONE BREATH...","팬 커뮤 후기: 미성→탁성 전환","lj"],
+ lyrics:["Fear Tomorrow Lyrics - lyricsfreak4u","www.lyricsfreak4u.com/f/feartomorrow/","Pandemonium, Thousand Stars, Detonation lyrics... (submitted by sirenwatcher) [incorrect lyrics? click here]","가사 사이트 (팬이 받아 적은 가사)","err"],
+ lj_main:["ontomorrow_hq - LiveJournal","community.livejournal.com/ontomorrow_hq/","the Fear Tomorrow fan community. reviews, setlists, rumors, icons, and screaming. lots of screaming. members: 214","피어 투모로우 팬 커뮤니티","lj"],
+ lj_fic:["[FIC] Umbrella (Robin/Thies, NC-17) - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","The snow started at the library steps... It did not stop. Neither of them checked. [MEMBERS ONLY]","팬 커뮤 팬픽: 우산","lj"],
+ lj_letters:["FAN LETTERS for the 01.09 release show - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","the Lantern Room said we can leave a box of letters at the merch table on 01.09!!!","팬 커뮤: 1/9 공연 팬레터함","lj"],
+ cl_main:["Campus Line :: Havenwood Anonymous Board","campusline.havenwood.edu/board/","Havenwood's anonymous board — no names, no drama (lol jk). HOT · Sightings · Missed Connections · Ride Board · Poll","익명 게시판","campus"],
+ cl_missed:["You: tiny, freckles, yelling at the ramen line. Me: the tall one who held the door - Campus Line","campusline.havenwood.edu/board/missed","you looked up at me and said \"what are YOU looking at.\" i didn't have an answer...","익명 게시판 글: 놓친 인연","campus"],
+ cl_poll:["POLL: who survives a zombie outbreak on campus? - Campus Line","campusline.havenwood.edu/board/poll","FT's Gretsch 41% · FT's Stainway 30% · SSU's Fender 12%...","익명 게시판 투표: 좀비 사태 생존자","campus"],
+ aim_main:["AIM Express - Sign On","www.aim.com/express/","Use AIM from any computer — no download required. Buddy List, Away Messages, Buddy Info.","메신저 웹 버전","aim"],
+ aim_thies:["thies_b - AIM Buddy Info","www.aim.com/express/","Away: library. quietly. Profile: \"Count no one happy until the end is known.\"","메신저 프로필: 티스","aim"],
+ aim_robin:["stainway_r - AIM Buddy Info","www.aim.com/express/","Away: at the studio. text if urgent. Profile: don't IM me after 2am. (i'll still answer.)","메신저 프로필: 로빈","aim"],
+ geo:["~*~ Fear Tomorrow Fan Shrine ~*~ (GeoCities)","www.geocities.com/sunsetstrip/9203/ft.html","welcome to my fear tomorrow shrine!! sign my guestbook!! best viewed in 800x600...","팬이 만든 개인 성지","err"],
+ kazaa:["fear_tomorrow_detonation_LIVE.mp3 - Kazaa","kazaa://search/fear+tomorrow","file not found. 0 sources.","파일 공유: 소스 없음","err"],
+ ssu:["Sunny Side Up - official site","www.sunnysideupband.com/","shows! merch! the egg shirt is BACK. see you 01.17 at the lantern room :D","써니 사이드 업 공식 사이트","err"],
+ track:["Havenwood Track & Field - Records","athletics.havenwood.edu/track/records.html","Women's Discus — School Record: set 1987. Current leader 2003: F. Gretsch (-2.1m).","육상부 기록: 피오코 원반","err"]
+};
+const QR={
+ "fear tomorrow seeds release":["seeds_lr","lj_rumor","ch_lineup","spin","lj_letters","indieforum","xanga","myspace","geo","kazaa"],
+ "lantern room jan 9 tickets":["lr_tix","seeds_lr","lj_rumor","lj_trade","lr_stool","ch_lineup","ssu","cbr","indieforum"],
+ "havenwood campus line":["cl_main","cl_sleeve","cl_siren","cl_coffee","cl_missed","cl_poll","cl_pocket","indieforum"],
+ "ontomorrow livejournal":["lj_main","lj_review","lj_peanut","lj_fic","lj_letters","lj_trade","myspace","cbr","xanga","geo"],
+ "havenwood chronicle dining menu":["ch_menu","dining","cl_coffee","ch_indie","ch_corr"],
+ "aim express login":["aim_main","aim_jett","aim_thies","aim_robin"],
+ "fear tomorrow bassist":["ch_indie","ch_corr","lj_peanut","cl_pocket","aim_jett","lr_stool","cl_missed","xanga","cbr","indieforum"],
+ "thies burmester lyrics":["ch_thies","lj_review","cl_siren","ch_fine","libcat","lyrics","aim_thies","epinions","geo"]
+};
+const DEF=["seeds_lr","lj_main","cl_main","ch_indie","aim_main","geo","kazaa","track"];
+const EXTR={
+ geo:["~*~ Fear Tomorrow Fan Shrine ~*~ (GeoCities)","www.geocities.com/sunsetstrip/9203/ft.html","welcome to my fear tomorrow shrine!! sign my guestbook!! best viewed in 800x600...","팬이 만든 개인 성지"],
+ spin:["Spin Cycle Records - Main St. - New Arrivals","www.spincyclerecords.com/new.html","Fear Tomorrow - Hours Before Tomorrow (restocked AGAIN). SEEDS CD single: ask at counter, Jan only...","레코드 가게 신보 안내"],
+ libcat:["Havenwood Library Catalog - Sophocles. The Three Theban Plays (1961)","library.havenwood.edu/catalog?id=882.01","Status: CHECKED OUT — OVERDUE (63 days). 1 hold.","도서관 목록: 소포클레스, 연체 63일"],
+ track:["Havenwood Track & Field - Records","athletics.havenwood.edu/track/records.html","Women's Discus — School Record: set 1987. Current leader 2003: F. Gretsch (-2.1m).","육상부 기록: 피오코 원반"],
+ dining:["Havenwood University Dining Services - Hours","dining.havenwood.edu/hours.html","Weekend: brunch & lunch only. No dinner Saturday or Sunday. Meal plan questions: ext. 4410.","학교 식당 운영 시간"],
+ xanga:["xanga.com/peanut_protection_squad — \"MY FIRST FT SHOW EVER!!!\"","www.xanga.com/peanut_protection_squad","ok so i went to the halloween show and the bassist is SO SMALL and SO LOUD and i am OBSESSED... eProps if you agree","다른 블로그: 첫 FT 공연 후기"],
+ indieforum:["Fear Tomorrow vs Sunny Side Up — which is better? :: NJ Indie Scene Forums","www.njindiescene.com/forum/viewtopic.php?t=4471","Topic: Fear Tomorrow vs Sunny Side Up. page 1 of 9. \"one is for crying in your car and one is for driving with the windows down\"","다른 포럼: FT vs SSU 토론"],
+ epinions:["Hours Before Tomorrow - Fear Tomorrow - Review by moonlitrecords","www.epinions.com/music/review/hours_before_tomorrow","Rating: ★★★★½ Pros: the vocals, Detonation. Cons: i scratched my copy. twice.","다른 사이트: 앨범 리뷰"],
+ myspace:["Fear Tomorrow on MySpace?? (fake account warning) - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","PSA: there's a \"fear tomorrow\" profile on this new myspace thing. it is NOT them. they don't even have a website lol","팬 커뮤 공지: 사칭 계정 주의"],
+ lyrics:["Fear Tomorrow Lyrics - lyricsfreak4u","www.lyricsfreak4u.com/f/feartomorrow/","Pandemonium, Thousand Stars, Detonation lyrics... (submitted by sirenwatcher) [incorrect lyrics? click here]","가사 사이트"],
+ ssu:["Sunny Side Up - official site","www.sunnysideupband.com/","shows! merch! the egg shirt is BACK. see you 01.17 at the lantern room :D","써니 사이드 업 공식 사이트"],
+ kazaa:["fear_tomorrow_detonation_LIVE.mp3 - Kazaa Media Desktop","kazaa://search/fear+tomorrow","Search results: 1 file. Sources: 0. Status: Searching for more sources... (since 11/02)","파일 공유: 소스 0개, 11월 2일부터 검색 중"],
+ cbr:["lastnight_otr - LiveJournal","community.livejournal.com/lastnight_otr/","cherry bomb on the rocks. what did you dream last night? wren fell asleep during soundcheck again...","체리 밤 온 더 락 팬 커뮤"]
+};
+const EXTPAGE={
+ geo:`<div class="dark" style="background:#000 ;color:#ff66cc;font-family:'Comic Sans MS',cursive;padding:16px;min-height:100%;box-sizing:border-box;text-align:center"><marquee style="color:#fff">~*~ WELCOME TO MY FEAR TOMORROW SHRINE ~*~</marquee><h1 style="color:#66ccff">★ Fear Tomorrow ★</h1><p>hi!! my name is jen and this is my shrine for the BEST BAND EVER.<span class="ko">안녕!! 내 이름은 젠이고 여긴 세상에서 제일 좋은 밴드를 위한 성지야.</span></p><p>members: Thies ♥ Robin ♥ Zen ♥ Jett ♥ Fioco ♥</p><p>my favorite song: Thousand Stars (i cried)<span class="ko">최애곡: Thousand Stars (울었음)</span></p><p style="color:#fff">you are visitor #000047</p><p>sign my guestbook!! &lt;3 &middot; [ webring: &laquo; prev | random | next &raquo; ]</p></div>`,
+ spin:`<div style="background:#fff;color:#000;font-family:Times New Roman,serif;padding:14px;min-height:100%;box-sizing:border-box"><h2 style="background:#000;color:#fff;padding:4px">SPIN CYCLE RECORDS — new arrivals</h2><p><b>Fear Tomorrow — Hours Before Tomorrow</b> (CD) $8 — RESTOCKED. AGAIN. please handle with care.<span class="ko">재입고. 또. 조심히 다뤄 주세요.</span></p><p><b>Fear Tomorrow — SEEDS</b> (CD single) — available at the 01.09 release show only. we asked. they said no.<span class="ko">1월 9일 공연 현장 한정. 우리도 부탁했는데 안 된대요.</span></p><p><b>Sunny Side Up — demo CD-R</b> $3</p><p style="font-size:11px">Spin Cycle Records · 220 Main St. · open til 9</p></div>`,
+ libcat:`<div style="background:#fff;color:#000;font-family:Courier New,monospace;padding:14px;min-height:100%;box-sizing:border-box"><b>HAVENWOOD UNIVERSITY LIBRARY — ONLINE CATALOG</b><hr>Title: The Three Theban Plays<br>Author: Sophocles (trans. 1961)<br>Call no.: 882.01 SOP<br>Status: <b style="color:#c00">CHECKED OUT — OVERDUE (63 days)</b><br>Fine: $14.70<br>Holds: 1<hr><span class="ko">대출 중 — 63일 연체, 연체료 14.70달러, 예약 1명</span>Note on record: "…returning it tomorrow." (entered by patron, 12/03)<span class="ko">이용자 메모: "…내일 반납할게요."</span></div>`,
+ track:`<div style="background:#fff;color:#000;font-family:Arial,sans-serif;padding:14px;min-height:100%;box-sizing:border-box"><h2 style="color:#00008b">Havenwood Hounds Track &amp; Field — School Records</h2><table border="1" cellpadding="4" style="border-collapse:collapse;font-size:12px"><tr style="background:#00008b;color:#fff"><th>Event</th><th>Record</th><th>Year</th><th>2003 leader</th></tr><tr><td>Women's Discus</td><td>48.92 m</td><td>1987</td><td>F. Gretsch — 46.81 m</td></tr><tr><td>Women's Shot Put</td><td>15.10 m</td><td>1992</td><td>F. Gretsch — 13.88 m</td></tr></table><p style="font-size:11px">Coach's note: practice ends at 9pm. (some athletes do not read this.)<span class="ko">감독 메모: 연습은 밤 9시에 끝남. (안 읽는 선수가 있음.)</span></p></div>`,
+ dining:`<div style="background:#fff;color:#000;font-family:Arial,sans-serif;padding:14px;min-height:100%;box-sizing:border-box"><h2>Dining Services — Hours</h2><p>Mon–Fri: breakfast 7–10 · lunch 11–2 · dinner 5–8<br>Sat–Sun: brunch 9–12 · lunch 12–3 · <b>no dinner</b><br>Finals week: free coffee 9pm–12am Mon–Thu (one cup per student, PLEASE)<span class="ko">기말 주간 무료 커피는 한 사람당 한 잔만, 제발</span></p></div>`,
+ xanga:`<div style="background:#fff;color:#000;font-family:Verdana,sans-serif;font-size:12px;padding:14px;min-height:100%;box-sizing:border-box"><div style="background:#0000ff;color:#fff;padding:6px;font-weight:bold">peanut_protection_squad's xanga</div><p><b>Monday, November 03, 2003</b></p><p>MY FIRST FT SHOW EVER!!! ok so the bassist is SO SMALL and SO LOUD. he named his bass PEANUT. i am going to protect him with my life.<span class="ko">첫 FT 공연!!! 베이시스트 엄청 작은데 엄청 시끄러워. 베이스 이름이 피넛이래. 목숨 걸고 지킬 거야.</span></p><p>also the big drummer girl let him take her stick and patted his head?? i'm deceased<span class="ko">그리고 덩치 큰 드러머 언니가 스틱 뺏어 가는데 머리 쓰다듬어 줌?? 나 사망</span></p><p style="font-size:10px">currently listening: Fear Tomorrow - Afterdawn Syndrome · mood: giddy · <u>eProps (12)</u> · <u>comments (4)</u></p></div>`,
+ indieforum:`<div style="background:#e5e5e5;color:#000;font-family:Verdana,sans-serif;font-size:11px;padding:10px;min-height:100%;box-sizing:border-box"><div style="background:#006699;color:#fff;padding:4px;font-weight:bold">NJ Indie Scene Forums :: Fear Tomorrow vs Sunny Side Up — which is better?</div>
+ <div style="background:#fff;border:1px solid #999;margin-top:6px;padding:6px"><b>garageking</b>: real talk. which one.<span class="ko">솔직히. 둘 중 뭐.</span></div>
+ <div style="background:#f7f7f7;border:1px solid #999;margin-top:4px;padding:6px"><b>emoboy_92</b>: FT. one is for crying in your car and one is for driving with the windows down. i cry in my car a lot<span class="ko">FT. 하나는 차에서 우는 용이고 하나는 창문 내리고 달리는 용임. 난 차에서 많이 움</span></div>
+ <div style="background:#fff;border:1px solid #999;margin-top:4px;padding:6px"><b>sunnyside4life</b>: SSU. fender smiled at me. case closed<span class="ko">SSU. 펜더가 나 보고 웃었음. 끝</span></div>
+ <div style="background:#f7f7f7;border:1px solid #999;margin-top:4px;padding:6px"><b>quietlistener</b>: …cherry bomb on the rocks.<span class="ko">…체리 밤 온 더 락.</span></div><p>Page 1 of 9 &middot; Goto page 1, 2, 3 … 9 Next</p></div>`,
+ epinions:`<div style="background:#fff;color:#000;font-family:Arial,sans-serif;font-size:12px;padding:14px;min-height:100%;box-sizing:border-box"><h3 style="color:#336">Hours Before Tomorrow — Fear Tomorrow</h3><p>Review by <b>moonlitrecords</b> · Product rating: ★★★★½</p><p><b>Pros:</b> the vocals. Detonation. the whole thing honestly.<br><b>Cons:</b> i scratched my copy. twice.<span class="ko">장점: 보컬, Detonation, 사실 전부. 단점: CD를 긁음. 두 번.</span></p><p>The Bottom Line: buy it. then buy it again when you scratch it.<span class="ko">결론: 사세요. 긁으면 또 사세요.</span></p><p style="font-size:11px">Was this review helpful? Yes (31) No (2)</p></div>`,
+ myspace:null,
+ lyrics:`<div style="background:#fff;color:#000;font-family:Arial,sans-serif;font-size:12px;padding:14px;min-height:100%;box-sizing:border-box"><h3>Fear Tomorrow Lyrics</h3><ul><li><u>Pandemonium</u></li><li><u>Afterdawn Syndrome</u></li><li><u>Thousand Stars</u></li><li><u>Detonation</u></li><li><u>Overdrive</u></li></ul><p style="font-size:11px">lyrics submitted by sirenwatcher. \"i wrote these down by ear at 3am, some words might be wrong. sorry Thies.\"<span class="ko">새벽 3시에 귀로 받아 적은 가사라 틀린 단어 있을 수 있음. 미안 티스.</span></p></div>`,
+ ssu:`<div style="background:#ffe600;color:#000;font-family:Arial Black,Arial,sans-serif;padding:14px;min-height:100%;box-sizing:border-box;text-align:center"><h1>SUNNY SIDE UP ☀</h1><p>shows! merch! the egg shirt is BACK.</p><p>SAT 01.17.2004 @ THE LANTERN ROOM</p><p style="font-family:Arial;font-size:11px">this site is under construction. fender is doing his best.<span class="ko">사이트 공사 중. 펜더가 최선을 다하는 중.</span></p></div>`,
+ kazaa:`<div style="background:#c0c0c0;color:#000;font-family:Tahoma,sans-serif;font-size:11px;padding:10px;min-height:100%;box-sizing:border-box"><div style="background:#000080;color:#fff;font-weight:bold;padding:4px">Kazaa Media Desktop — Search: fear tomorrow</div><table border="1" cellpadding="3" style="border-collapse:collapse;background:#fff;width:100%;table-layout:fixed;word-break:break-all;margin-top:6px;font-size:11px"><tr style="background:#c0c0c0"><th>Title</th><th>Size</th><th>User</th><th>Sources</th><th>Status</th></tr><tr><td>fear_tomorrow_detonation_LIVE.mp3</td><td>6.2 MB</td><td>peanutfan_83</td><td style="color:#ff0000">0</td><td>Searching for more sources...</td></tr><tr><td>fear tomorrow - thousand stars (REAL NOT FAKE).mp3</td><td>0.4 MB</td><td>xX_free_music_Xx</td><td>1</td><td>12 seconds of someone coughing</td></tr></table><p>Download progress: 3% · started 11/02/2003 · estimated time: forever<span class="ko">다운로드 3% · 11월 2일 시작 · 예상 시간: 영원히</span></p><p>comment from peanutfan_83: "recorded at the halloween show. my roommate unplugged the computer. sorry everyone"<span class="ko">"할로윈 공연 녹음본. 룸메가 컴퓨터 코드 뽑음. 다들 미안"</span></p></div>`,
+ cbr:`<div class="darkpink" style="background:#1a0010;color:#f0c8d8;font-family:Georgia,serif;padding:14px;min-height:100%;box-sizing:border-box"><h2 style="color:#e0408f">lastnight_otr</h2><p><i>cherry bomb on the rocks. what did you dream last night?</i></p><p><b>Dec. 9th, 2003</b> — wren fell asleep during soundcheck again. rowan just played around her. nobody said anything. it was beautiful.<span class="ko">렌 리허설 중에 또 잠듦. 로완이 그냥 그 옆에서 계속 연주함. 아무도 아무 말 안 함. 아름다웠음.</span></p><p><b>Dec. 6th, 2003</b> — rowan asked the merch table at FT's show where the bassist gets his strings. he did not buy anything. ._.<span class="ko">로완이 FT 공연 굿즈 테이블에서 베이시스트가 줄 어디서 사냐고 물어봄. 아무것도 안 삼. ._.</span></p></div>`
+};
+for(const k in EXTR){R[k]=EXTR[k].concat([EXTPAGE[k]===undefined||EXTPAGE[k]===null?(k==='myspace'?'lj':'err'):'ext:'+k]);}
+function resultsFor(q){if(QR[q])return QR[q];const w=q.split(/\s+/).filter(x=>x.length>2);
+ const hit=Object.keys(R).filter(k=>w.some(x=>(R[k][0]+' '+R[k][2]).toLowerCase().includes(x)));return hit.length?hit.slice(0,10):DEF;}
+
+const DEEP={
+ seeds_lr:{view:"shows",find:"SEEDS",sel:".show"}, lr_tix:{view:"info",find:"Tickets",sel:"table.inf tr"}, lr_stool:{view:"guestbook",find:"step stool"},
+ lj_rumor:{view:0,find:"[RUMOR]"}, lj_trade:{view:0,find:"[TRADE]"}, lj_peanut:{view:0,find:"PEANUT",comments:1}, lj_review:{view:0,find:"falsetto"}, lj_fic:{view:0,find:"[FIC]"}, lj_letters:{view:3},
+ cl_seeds:{view:"Music",find:"FEAR TOMORROW new record"}, cl_coffee:{view:"HOT",day:4,find:"6 free coffees"}, cl_sleeve:{view:"HOT",find:"what's under the sleeves"}, cl_siren:{view:"HOT",find:"humanities blonde"},
+ cl_pocket:{view:"Sightings",find:"Ovetion sighting"}, cl_missed:{view:"Missed Connections",find:"tiny, freckles"}, cl_poll:{view:"Poll",find:"zombie"},
+ ch_lineup:{view:"culture",find:"winter lineup"}, ch_menu:{view:"front",box:"today's menu"}, ch_coffee:{view:"campus",find:"Finals week"}, ch_indie:{view:"culture",find:"indie band scene"},
+ ch_corr:{view:"front",box:"5 foot 2"}, ch_thies:{view:"humanities",find:"tragic plays"}, ch_fine:{view:"humanities",find:"Library fines"},
+ aim_jett:{me:"j3tt_ov",tab:"info"}, aim_thies:{me:"thies_b",tab:"info"}, aim_robin:{me:"stainway_r",tab:"info"}
+};
+let hist=[], hi=-1, lastQ="";
+function render(k,q,deep){const v=document.getElementById('view');
+ if(k==='home'){v.innerHTML=`<div class="page">${homeHTML()}</div>`;setTitle('Havenwood Start Page');setUrl('http://start.havenwood.edu/');bindSearch();return;}
+ if(k==='results'){v.innerHTML=`<div class="page">${resHTML(q)}<div class="foot">&copy; 2003. Best viewed in 800x600 with Internet Explorer 6.0. Under Construction</div></div>`;setTitle(q+' - Search Results');setUrl('http://start.havenwood.edu/search?q='+encodeURIComponent(q).replace(/%20/g,'+'));bindSearch();return;}
+ if(k==='ext'){v.innerHTML=`<div class="page">${EXTPAGE[q]}</div>`;setTitle(EXTR[q][0]);setUrl('http://'+EXTR[q][1]);return;}
+ if(k==='error'){v.innerHTML=`<div class="page">${errHTML()}<div class="foot">&copy; 2003. Best viewed in 800x600 with Internet Explorer 6.0. Under Construction</div></div>`;setTitle('Cannot find server');return;}
+ const s=SITES[k];v.innerHTML=`<iframe src="${s.file}${deep?'#deep='+encodeURIComponent(JSON.stringify(deep)):''}"></iframe>`;setTitle(s.title);setUrl(s.url);
+ const st=document.getElementById('st');st.textContent='Opening page '+s.url+'...';setTimeout(()=>st.textContent='Done',700);}
+function setTitle(t){document.getElementById('ttl').textContent=t+' - Microsoft Internet Explorer';}
+function setUrl(u){document.getElementById('url').value=u;}
+const STVARS=['cur','tab','me','peer','opened','DAYO'];
+function clearQ(e){e.stopPropagation();const q=document.getElementById('q');if(!q)return;q.value='';q.focus();try{q.dispatchEvent(new Event('input'));}catch(_){}}
+function saveState(){if(hi<0||!hist[hi])return;const v=document.getElementById('view');const pg=v.querySelector('.page');const st={vs:pg?pg.scrollTop:v.scrollTop};
+ const ifr=v.querySelector('iframe');if(ifr){try{const w=ifr.contentWindow;st.is=w.scrollY;st.vars=JSON.parse(w.eval('JSON.stringify({'+STVARS.map(n=>n+':(typeof '+n+'!=="undefined"?'+n+':undefined)').join(',')+'})'));}catch(e){}}
+ hist[hi][3]=st;}
+function restoreState(st){if(!st)return;const v=document.getElementById('view');const ifr=v.querySelector('iframe');
+ if(!ifr){const pg=v.querySelector('.page');(pg||v).scrollTop=st.vs||0;return;}
+ const go=()=>{try{const w=ifr.contentWindow;if(st.vars){const a=Object.keys(st.vars).filter(n=>st.vars[n]!==undefined).map(n=>n+'='+JSON.stringify(st.vars[n])).join(';');if(a)w.eval(a+';(typeof draw==="function"?draw:render)()');}setTimeout(()=>w.scrollTo(0,st.is||0),30);}catch(e){}};
+ if(ifr.contentDocument&&ifr.contentDocument.readyState==='complete'&&ifr.contentWindow.location.href!=='about:blank')go();else ifr.addEventListener('load',()=>setTimeout(go,30),{once:true});}
+function nav(k,q,deep){saveState();hist=hist.slice(0,hi+1);hist.push([k,q,deep]);hi=hist.length-1;render(k,q,deep);btns();closeDD();}
+function back(){if(hi>0){saveState();hi--;const h=hist[hi];render(h[0],h[1],h[3]?null:h[2]);restoreState(h[3]);btns();}}
+function fwd(){if(hi<hist.length-1){saveState();hi++;const h=hist[hi];render(h[0],h[1],h[3]?null:h[2]);restoreState(h[3]);btns();}}
+function reload(){if(hi>=0)render(...hist[hi]);}
+function stopIt(){document.getElementById('st').textContent='Done';}
+function btns(){document.getElementById('bBack').classList.toggle('dis',hi<=0);document.getElementById('bFwd').classList.toggle('dis',hi>=hist.length-1);}
+function goUrl(){const u=document.getElementById('url').value.trim().toLowerCase();
+ const k=Object.keys(SITES).find(k=>u.includes(SITES[k].url.replace('http://','').split('/')[0].replace('www.','')));
+ if(k)nav(k);else if(u.includes('start.havenwood')||u==='')nav('home');else nav('error');}
+function homeHTML(){return `<div class="home">
+ <div class="cbox"><div class="chead"><div class="lg">Havenwood Start</div><div class="tag">search the web &middot; dec 11, 2003</div></div>
+ <div class="cin" style="text-align:center"><div class="sbox" style="width:100%"><input id="q" autocomplete="off" style="padding-right:24px"><span class="qx" onclick="clearQ(event)" title="Clear">&#215;</span><div class="sug" id="sug"></div></div><br>
+ <button class="sbtn" onclick="doSearch()">Search</button><button class="sbtn" onclick="lucky()">I'm Feeling Lucky</button>
+ <span class="ko" style="margin-top:6px">검색창을 누르면 지난 검색어가 떠요</span></div></div>
+ <div class="foot">&copy; 2003. Best viewed in 800x600 with Internet Explorer 6.0. Under Construction</div></div>`;}
+function resHTML(q){const ks=resultsFor(q);
+ return `<div class="res"><div class="cbox" style="max-width:none"><div class="chead" style="display:flex;align-items:center;gap:8px;flex-wrap:wrap"><span class="lg" style="cursor:pointer;font-size:18px" onclick="nav('home')" title="Havenwood Start">Havenwood Start</span><span class="sbox" style="width:min(240px,55vw);display:inline-block"><input id="q" value="${q.replace(/"/g,'&quot;')}" autocomplete="off" style="font-size:12px;padding:2px 22px 2px 2px;width:100%"><span class="qx" onclick="clearQ(event)" title="Clear">&#215;</span></span><button class="sbtn" style="margin:0" onclick="doSearch()">Search</button><div class="sbox" style="width:0;display:block"><div class="sug" id="sug"></div></div></div>
+ <div class="cin"><div class="cnt">Results 1 - ${ks.length} of about ${(ks.length*1370+211).toLocaleString()} for <b>${q}</b>. (0.21 seconds)</div>
+ ${ks.map(k=>{const r=R[k];return `<div class="r" style="margin-bottom:6px"><a onclick="openRes('${k}')">${r[0]}</a><div class="d">${r[2]}<span class="ko">${r[3]}</span></div><div class="u">${r[1]}</div></div>`;}).join('')}</div></div></div>`;}
+function openRes(k){const r=R[k];if(r[4]==='err')nav('error');else if(r[4].startsWith('ext:'))nav('ext',r[4].slice(4));else nav(r[4],null,k==='myspace'?{view:0,find:'MySpace'}:(DEEP[k]||null));}
+function errHTML(){return `<div class="err"><h1>The page cannot be displayed</h1><p>The page you are looking for is currently unavailable. The Web site might be experiencing technical difficulties, or you may need to adjust your browser settings.</p><hr><p>Please try the following:</p><ul><li>Click the <b>Refresh</b> button, or try again later.</li><li>If you typed the page address in the Address bar, make sure that it is spelled correctly.</li><li>Click the <b>Back</b> button to try another link.</li></ul><hr><p style="font-size:11px">Cannot find server or DNS Error<br>Internet Explorer</p><span class="ko">페이지를 표시할 수 없습니다. 뒤로 가기를 눌러 다른 링크를 눌러 보세요.</span></div>`;}
+function bindSearch(){const q=document.getElementById('q'),sug=document.getElementById('sug');if(!q)return;
+ const show=()=>{const v=q.value.trim().toLowerCase();const list=HIST_Q.filter(h=>!v||h.startsWith(v)||h.includes(v));
+  if(!list.length){sug.classList.remove('on');return;}
+  sug.innerHTML=`<div class="sh">previous searches</div>`+list.map(h=>`<div class="o" onmousedown="pick('${h}')">${h}</div>`).join('');sug.classList.add('on');
+  if(sug.parentElement.style.width==='0px'){sug.style.width=q.offsetWidth+'px';sug.style.left=(q.offsetLeft-sug.parentElement.offsetLeft)+'px';sug.style.top=(q.offsetHeight+2)+'px';}};
+ q.addEventListener('focus',show);q.addEventListener('input',show);q.addEventListener('blur',()=>setTimeout(()=>sug.classList.remove('on'),150));
+ q.addEventListener('keydown',e=>{if(e.key==='Enter')doSearch();});}
+function pick(h){document.getElementById('q').value=h;doSearch();}
+function doSearch(){const v=(document.getElementById('q').value||'').trim();if(!v)return;lastQ=v.toLowerCase();
+ if(!HIST_Q.includes(lastQ))HIST_Q.unshift(lastQ);nav('results',lastQ);}
+function lucky(){const v=(document.getElementById('q').value||'').trim().toLowerCase();const t=R[resultsFor(v)[0]][4];nav(t==='err'?'error':t);}
+function favHTML(){return Object.keys(SITES).map(k=>`<div onclick="nav('${k}')"><span class="fi"></span>${SITES[k].title}</div>`).join('');}
+let viewOpt={status:true,zoom:'Medium',offline:false};
+const DLG={
+ save:['Save Web Page','e','Not enough space on 3½ Floppy (A:).<br>Delete one or more files and try again.','플로피 디스크(A:) 용량 부족. 파일을 지우고 다시 시도하세요.'],
+ print:['Print','w','No printers are installed.<br>(the one in the library ran out of toner in October.)','설치된 프린터 없음. (도서관 프린터는 10월에 토너 떨어짐.)'],
+ close:['Microsoft Internet Explorer','i','You are still downloading <b>pandemonium_live_halloween.mp3</b> (3%).<br>Close anyway? ...no. we\'re not letting you.','pandemonium 라이브 파일 다운로드 중(3%). 그래도 닫을래? ...아니, 못 닫게 할 거야.'],
+ cut:['Edit','i','Nothing is selected.','선택된 것이 없음.'],
+ find:['Find','i','Find what: <u>fear tomorrow</u><br>The search has found 1,204 matches on this computer. Mostly in "My Documents/fic_DO_NOT_OPEN".','찾을 내용: fear tomorrow — 이 컴퓨터에서 1,204개 발견. 대부분 "내 문서/fic_절대열지마" 폴더.'],
+ mail:['Outlook Express','i','You have no new messages.<br>Junk Mail: 2,481 unread.','새 메일 없음. 스팸함: 안 읽은 메일 2,481통.'],
+ popup:['Pop-up Blocker','w','Pop-up blocked: <b>"FREE SMILEYS!!! CLICK HERE ☺"</b><br>12 pop-ups blocked today.','팝업 차단: "무료 스마일리!!! 여기를 클릭 ☺" — 오늘 12개 차단함.'],
+ update:['Windows Update','i','Downloading update 1 of 47...<div class="prog"><i></i></div>Estimated time remaining: 6 hours (56k modem)','업데이트 47개 중 1번째 다운로드 중... 남은 시간: 6시간 (56k 모뎀)'],
+ opts:['Internet Options','i','Home page: <u>http://start.havenwood.edu</u><br>Temporary Internet Files: 248 MB<br>History: keep pages for 20 days<br><br>[ Delete Cookies... ] [ Clear History ]<br>(someone already cleared it. twice. tonight.)','시작 페이지, 임시 파일 248MB, 기록 20일 보관. (누가 오늘 밤 벌써 기록 지웠음. 두 번.)'],
+ tip:['Tip of the Day','i','Did you know?<br>Fear Tomorrow plays <b>FRI 01.09.2004</b> at The Lantern Room. The SEEDS CD is sold at the door only.','알고 계셨나요? 피어 투모로우는 2004년 1월 9일 금요일 랜턴 룸 공연. SEEDS CD는 현장 판매만.'],
+ help:['Internet Explorer Help','i','Help topics could not be found.<br>Try asking the RA on your floor.','도움말 항목을 찾을 수 없음. 층 사감한테 물어보세요.'],
+ about:['About Internet Explorer','i','<b>Microsoft® Internet Explorer 6</b><br>Version: 6.0.2800.1106<br>Cipher Strength: 128-bit<br>Product ID: 55274-640-HWU-2003<br>Licensed to: Havenwood University Computer Lab #3','이 프로그램은 하트웰 대학교 컴퓨터실 3번 PC에 등록됨.'],
+ legal:['Windows','w','Is this copy of Windows genuine?<br>...we found the CD in the band room.','이 윈도우 정품인가요? ...밴드실에서 CD 주웠어요.']
+};
+function dlg(k,extra){const d=DLG[k];const sym={i:'i',w:'!',e:'×'}[d[1]];
+ document.getElementById('dlg').innerHTML=`<div class="dt">${d[0]}<b onclick="closeDlg()">x</b></div><div class="db"><div class="ic ${d[1]}">${sym}</div><div>${d[2]}<span class="ko">${d[3]}</span>${extra||''}</div></div><div class="bb"><span onclick="closeDlg()">OK</span></div>`;
+ document.getElementById('dlgbg').classList.add('on');closeDD();}
+function closeDlg(){document.getElementById('dlgbg').classList.remove('on');}
+function showSource(){const cur=hist[hi]||['home'];const t=document.getElementById('ttl').textContent.replace(' - Microsoft Internet Explorer','');
+ DLG.src=['Source - Notepad','i','<b>'+t+'</b>','페이지 소스 보기'];
+ dlg('src',`<pre>&lt;html&gt;\n&lt;head&gt;\n&lt;title&gt;${t}&lt;/title&gt;\n&lt;!-- made at 3am in the dorm lab --&gt;\n&lt;!-- if ur reading this hi :) --&gt;\n&lt;bgsound src="pandemonium.mid" loop="infinite"&gt;\n&lt;/head&gt;\n&lt;body bgcolor="#000000"&gt;\n&lt;center&gt;&lt;blink&gt;under construction&lt;/blink&gt;&lt;/center&gt;\n...</pre>`);}
+function setZoom(z){viewOpt.zoom=z;const v=document.getElementById('view');if(v)v.style.zoom={Largest:1.3,Larger:1.15,Medium:1,Smaller:.9,Smallest:.8}[z];closeDD();}
+function toggleStatus(){viewOpt.status=!viewOpt.status;document.querySelector('.status').style.display=viewOpt.status?'':'none';closeDD();}
+function toggleOffline(){viewOpt.offline=!viewOpt.offline;document.getElementById('st').textContent=viewOpt.offline?'Working Offline':'Done';closeDD();}
+function mi(label,act,o){o=o||{};return `<div class="${o.dis?'dis':''}" ${o.dis?'':`onclick="event.stopPropagation();${act}"`}>${o.ck?'<span class="ck">✓</span>':''}${label}${o.sc?`<span class="sc">${o.sc}</span>`:''}</div>`;}
+function menuHTML(m){const HR='<hr>';
+ if(m==='file')return mi('New Window',"closeDD();nav('home')",{sc:'Ctrl+N'})+mi('Open...',"closeDD();document.getElementById('url').focus();document.getElementById('url').select()",{sc:'Ctrl+O'})+mi('Edit with Notepad','',{dis:1})+mi('Save As...',"dlg('save')")+HR+mi('Print...',"dlg('print')",{sc:'Ctrl+P'})+mi('Print Preview...',"dlg('print')")+HR+mi('Work Offline',"toggleOffline()",{ck:viewOpt.offline})+mi('Close',"dlg('close')");
+ if(m==='edit')return mi('Cut','',{dis:1,sc:'Ctrl+X'})+mi('Copy','',{dis:1,sc:'Ctrl+C'})+mi('Paste','',{dis:1,sc:'Ctrl+V'})+HR+mi('Select All',"dlg('cut')",{sc:'Ctrl+A'})+HR+mi('Find (on This Page)...',"dlg('find')",{sc:'Ctrl+F'});
+ if(m==='view')return mi('Toolbars','',{ck:1})+mi('Status Bar',"toggleStatus()",{ck:viewOpt.status})+mi('Explorer Bar: Favorites',"togglePane();closeDD()",{ck:document.getElementById('pane').classList.contains('on')})+HR+mi('Go To: Home Page',"closeDD();nav('home')",{sc:'Alt+Home'})+mi('Stop',"stopIt();closeDD()",{sc:'Esc'})+mi('Refresh',"reload();closeDD()",{sc:'F5'})+HR+['Largest','Larger','Medium','Smaller','Smallest'].map(z=>mi('Text Size: '+z,`setZoom('${z}')`,{ck:viewOpt.zoom===z})).join('')+HR+mi('Source',"showSource()");
+ if(m==='fav')return mi('Add to Favorites...',"togglePane();closeDD()")+mi('Organize Favorites...',"togglePane();closeDD()")+HR+favHTML();
+ if(m==='tools')return mi('Mail and News',"dlg('mail')")+mi('Pop-up Blocker',"dlg('popup')")+mi('Windows Update',"dlg('update')")+HR+mi('Internet Options...',"dlg('opts')");
+ if(m==='help')return mi('Contents and Index',"dlg('help')")+mi('Tip of the Day',"dlg('tip')")+mi('Is This Copy of Windows Legal?',"dlg('legal')")+HR+mi('About Internet Explorer',"dlg('about')");}
+let ddM=null;
+function toggleDD(e,el){e.stopPropagation();const d=document.getElementById('dd');el=el||document.getElementById('favm');
+ if(d.classList.contains('on')&&ddM===el.dataset.m){closeDD();return;}
+ document.querySelectorAll('#menubar>span').forEach(x=>x.classList.remove('open'));
+ ddM=el.dataset.m;d.innerHTML=menuHTML(ddM);d.style.left=el.offsetLeft+'px';d.classList.add('on');el.classList.add('open');}
+function closeDD(){document.getElementById('dd').classList.remove('on');ddM=null;document.querySelectorAll('#menubar>span').forEach(x=>x.classList.remove('open'));}
+document.addEventListener('click',closeDD);
+function togglePane(){document.getElementById('pane').classList.toggle('on');}
+document.getElementById('favlist').innerHTML=Object.keys(SITES).map(k=>`<div class="it" onclick="nav('${k}')"><span class="fi"></span>${SITES[k].title}<span class="ko">${SITES[k].ko}</span></div>`).join('');
+nav('home');
+</script>
+<script>window.addEventListener("message",function(e){var d=e.data||{};if(window.parent!==window&&e.source!==window.parent&&(d.ft==="play"||d.ft==="stop"))window.parent.postMessage(d,"*");});</script>
+</body>
+</html>
