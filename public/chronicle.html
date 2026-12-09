@@ -307,7 +307,7 @@ function drawMenu(){const d=MENU[new Date().getDay()];
 // poll
 const POLL={q:"What do you read first in the Chronicle?",qk:"크로니클에서 제일 먼저 읽는 건?",o:[["the dining menu","학식 메뉴",38],["Campus Line screenshots","Campus Line 캡처",21],["anything about Fear Tomorrow","피어 투모로우 관련 아무거나",29],["the corrections box","정정 보도 칸",12]],v:286};
 function drawPoll(){const m=null;let h=`<b>${POLL.q}</b><span class="ko">${POLL.qk}</span>`;
- if(m==null&&!POLL._v){h+=POLL.o.map((o,i)=>`<label><input type="radio" name="cp" value="${i}"> ${o[0]}<span class="ko" style="margin-left:18px">${o[1]}</span></label>`).join('')+`<button class="btn" onclick="votePoll()">vote</button>`;}
+ if(m==null&&POLL._v==null){h+=POLL.o.map((o,i)=>`<label><input type="radio" name="cp" value="${i}"> ${o[0]}<span class="ko" style="margin-left:18px">${o[1]}</span></label>`).join('')+`<button class="btn" onclick="votePoll()">vote</button>`;}
  else{const mv=m!=null?+m:POLL._v;const c=POLL.o.map((o,i)=>Math.round(o[2]*POLL.v/100)+(i===mv?1:0));const t=c.reduce((a,b)=>a+b,0);
   h+=POLL.o.map((o,i)=>`<div>${o[0]} ${i===mv?'&laquo;':''} <b>${Math.round(c[i]*100/t)}%</b><div class="bar" style="width:${Math.round(c[i]*100/t)*1.6}px"></div></div>`).join('')+`<span class="ko">총 ${t}표</span>`;}
  document.getElementById('poll').innerHTML=h;}
