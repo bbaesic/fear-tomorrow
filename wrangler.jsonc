@@ -1,7 +1,13 @@
 {
   "name": "fear-tomorrow",
+  "main": "worker.js",
   "compatibility_date": "2026-11-01",
   "assets": {
-    "directory": "./public"
-  }
+    "directory": "./public",
+    "binding": "ASSETS",
+    "run_worker_first": ["/api/*"]
+  },
+  "kv_namespaces": [
+    { "binding": "COMMENTS", "id": "a92f172178364d07ac54c53219563268" }
+  ]
 }
