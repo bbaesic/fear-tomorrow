@@ -114,7 +114,7 @@ const lbl=i=>String(i+1).padStart(2,'0')+'  '+TR[i].t+(TR[i].locked?'  (locked)'
 function fillTracks(){$('tlist').innerHTML=TR.map((x,i)=>`<div class="${i===cur?'on':''}" onclick="event.stopPropagation();closeL();pickTrack(${i})">${lbl(i)}</div>`).join('');$('tval').textContent=lbl(cur);}
 function load(i){cur=i;const x=TR[i];A.src=au(SRC[fileOf(i)])||('songs/'+fileOf(i));
  $('cover').innerHTML=`<img src="${COVERS[x.c]}" alt="">`;$('tn').textContent='['+String(i+1).padStart(2,'0')+']';fillTracks();$('al').textContent=x.al;upd();}
-function openL(e,id){e.stopPropagation();const l=$(id);const was=l.classList.contains('on');closeL();if(!was){l.classList.add('on');const o=l.querySelector('.on');if(o)l.scrollTop=o.offsetTop-40;}}
+function openL(e,id){e.stopPropagation();const l=$(id);const was=l.classList.contains('on');closeL();if(!was){l.style.maxHeight='';l.classList.add('on');const r=l.getBoundingClientRect(),room=Math.floor(innerHeight-r.top-3);if(room<r.height)l.style.maxHeight=Math.max(60,room)+'px';const o=l.querySelector('.on');if(o)l.scrollTop=o.offsetTop-40;}}
 function closeL(){document.querySelectorAll('.lst').forEach(x=>x.classList.remove('on'));}
 document.addEventListener('click',closeL);
 function pickTrack(i){if(TR[i].locked){say('seeds');return;}const was=playing;load(i);if(was)play();}
