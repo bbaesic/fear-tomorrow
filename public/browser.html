@@ -242,11 +242,32 @@ const SITES={
  campus:{url:"http://campusline.havenwood.edu/board/",file:"campus-line.html",title:"Campus Line :: Havenwood Anonymous Board",ko:"익명 게시판"},
  lj:{url:"http://community.livejournal.com/ontomorrow_hq/",file:"livejournal.html",title:"ontomorrow_hq - LiveJournal",ko:"팬 커뮤니티"},
  chron:{url:"http://chronicle.havenwood.edu/",file:"chronicle.html",title:"The Havenwood Chronicle :: Online Edition",ko:"교내 신문"},
- aim:{url:"http://www.aim.com/express/",file:"aim.html",title:"AIM Express",ko:"메신저"}
+ aim:{url:"http://www.aim.com/express/",file:"aim.html",title:"AIM Express",ko:"메신저"},
+ irc:{url:"http://irc.havenwood.edu/logs/hvn-cs/",file:"irc.html",title:"#hvn-cs logs :: EFnet",ko:"IRC 채널 로그"}
 };
-const HIST_Q=["fear tomorrow seeds release","lantern room jan 9 tickets","havenwood campus line","ontomorrow livejournal","havenwood chronicle dining menu","aim express login","fear tomorrow bassist","thies burmester lyrics"];
+const HIST_Q=["fear tomorrow seeds release","havenwood cs freshman patch","carrel 4c abbott","organic lab suppressants","hounds 54 rawlings","hvn-cs irc logs","lantern room jan 9 tickets","havenwood campus line","ontomorrow livejournal","havenwood chronicle dining menu","aim express login","fear tomorrow bassist","thies burmester lyrics"];
 // result: [title, url, snippet_en, snippet_ko, target]  target: site key | 'err'
 const R={
+ cl_v_scent:["CS freshman in the navy adidas jacket smells like NOTHING. explain - Campus Line","campusline.havenwood.edu/board/sightings","computer lab night shift, 3am, room full of alphas... there's a little peach colored sticker thing under his collarbone...","익명 게시판 글: 냄새 안 나는 컴공 신입생","campus"],
+ cl_v_rumor:["heard the CS freshman genius has a \"reputation\" from high school ;) - Campus Line","campusline.havenwood.edu/board/rants","...the rumor came from ONE alpha he went on like two dates with. guy got dumped and started talking...","익명 게시판 글: 컴공 신입 고교 소문","campus"],
+ cl_v_patch:["FOUND: unopened box of masking patches (apricot), computer lab 2 - Campus Line","campusline.havenwood.edu/board/lostfound","pharmacy brand, the old kind... desk 07 is the night shift desk. we all know who sits there","익명 게시판 습득물: 살구색 마스킹 패치","campus"],
+ cl_j_center:["stats valedictorian walks into the Secondary Gender Support Center on the 21st. EVERY month - Campus Line","campusline.havenwood.edu/board/sightings","10am sharp. doesn't look around... eucalyptus and cold mint. like 5am in winter...","익명 게시판 글: 매달 21일 지원센터","campus"],
+ cl_j_carrel:["to the stats guy who \"reserved\" library carrel 4C with a leather binder for ALL of finals - Campus Line","campusline.havenwood.edu/board/rants","...came back to a note in fountain pen: \"Moved 2 inches. Don't.\"","익명 게시판 글: 4C 열람석 바인더","campus"],
+ cl_j_poll:["POLL: the guy in carrel 4C writes in that leather binder for HOURS. what is it - Campus Line","campusline.havenwood.edu/board/poll","his schedule, down to the minute 38% · a list of people who breathed too loud 27%...","익명 게시판 투표: 바인더에 뭘 쓰나","campus"],
+ cl_c_frat:["You: braids, bangs, sage green scarf, Delta house party hallway - Campus Line","campusline.havenwood.edu/board/missed","you said \"no. i'm observing.\" then you typed something about me into a Palm Pilot...","익명 게시판 글: 델타 파티 복도","campus"],
+ cl_c_lab:["organic synthesis lab lights on at 4am EVERY night - Campus Line","campusline.havenwood.edu/board/dorm","someone in goggles weighing white powder into little capsules and HUMMING...","익명 게시판 글: 새벽 4시 유기합성 실험실","campus"],
+ cl_c_wtb:["WTB: suppressants that DON'T make me throw up - Campus Line","campusline.havenwood.edu/board/buysell","she doesn't SELL. she trades. for data... she makes her own.","익명 게시판 글: 토 안 나오는 억제제","campus"],
+ aim_veigar:["v_maxwell - AIM Buddy Info","www.aim.com/express/","Away: lab 2. night shift. don't. Profile: no, i'm not \"like that.\" stop asking.","메신저 프로필: 베이가","aim"],
+ aim_jack:["j_abbott - AIM Buddy Info","www.aim.com/express/","Away: 08:00 Library 4C / 12:15 Lunch (15 min) / 13:00 Stats Lab... Profile: If you are sitting in carrel 4C, move.","메신저 프로필: 잭","aim"],
+ aim_celeste:["c_qiagen - AIM Buddy Info","www.aim.com/express/","Online (mobile). Profile: i'm not judging you. i'm taking notes.","메신저 프로필: 셀레스트","aim"],
+ cl_d_quiet:["Havenwood Hounds #54 Rawlings. has he said ONE word this week? - Campus Line","campusline.havenwood.edu/board/sightings","dining hall, back corner table, alone. three trays stacked. pays with the athlete scholarship meal tickets...","익명 게시판 글: 하운즈 54번 롤링스","campus"],
+ cl_d_gym:["same guy in the athlete dorm gym until closing on the 3rd. every month - Campus Line","campusline.havenwood.edu/board/dorm","on the 3rd of every month Hounds #54 comes in at 8 and doesn't leave till i flip the lights at midnight...","익명 게시판 글: 매달 3일 체육관","campus"],
+ cl_d_poll:["POLL: has anyone EVER heard Hounds #54 say more than 3 words in a row - Campus Line","campusline.havenwood.edu/board/poll","never. he's the bulldozer 44% · once, on the field (it was a swear) 29%...","익명 게시판 투표: 54번이 말하는 거","campus"],
+ aim_dane:["rawlings54 - AIM Buddy Info","www.aim.com/express/","Away: weight room. Profile: Hounds #54. CJ '05. don't touch my tray.","메신저 프로필: 데인","aim"],
+ irc_main:["#hvn-cs logs :: EFnet","irc.havenwood.edu/logs/hvn-cs/","Havenwood CS unofficial channel. topic: lab 2 open 24h | 0x10 is NOT a TA, stop PMing him","IRC 채널 로그: 컴공 비공식 채널","irc"],
+ irc_spoof:["#hvn-cs log - Tue Dec 09 2003","irc.havenwood.edu/logs/hvn-cs/2003-12-09.txt","&lt;sudo_sandwich&gt; 0x10 = the CS freshman valedictorian ... &lt;0x10&gt; it's spoofed. y'all are wrong.","IRC 로그: 0x10 정체 추측","irc"],
+ irc_patch:["#hvn-cs log - Wed Dec 10 2003","irc.havenwood.edu/logs/hvn-cs/2003-12-10.txt","&lt;0x10&gt; the 24h one on route 27 has the old brand. back shelf, bottom.","IRC 로그: 27번 국도 약국","irc"],
+ irc_whois:["/whois 0x10 - #hvn-cs logs","irc.havenwood.edu/logs/hvn-cs/whois.txt","0x10 is ~v@lab2-ws07.havenwood.edu * nobody","IRC 사용자 정보: 0x10","irc"],
  seeds_lr:["THE LANTERN ROOM :: live music","www.lanternroom.net/","FRI 01.09.2004 FEAR TOMORROW — SEEDS release show. doors 7pm · $5 · all ages. SELLING FAST...","공연장. 1월 9일 피어 투모로우 SEEDS 발매 공연","lantern"],
  lj_rumor:["[RUMOR] NEW RECORD?!?! Lantern Room 01.09?!?! somebody HOLD ME - ontomorrow_hq","community.livejournal.com/ontomorrow_hq/","the Lantern Room calendar has FT on FRI 01.09.2004 and it says \"RELEASE SHOW.\" record store guy said three songs...","팬 커뮤 글: 신보 소문","lj"],
  ch_lineup:["Lantern Room winter lineup: FT 01.09, SSU 01.17, CBR 01.23 - The Havenwood Chronicle","chronicle.havenwood.edu/culture","The Lantern Room has confirmed three student shows for January. Doors at 7 p.m. All ages. $5 at the door.","교내 신문 기사: 랜턴 룸 1월 일정","chron"],
@@ -284,6 +305,11 @@ const R={
  track:["Havenwood Track & Field - Records","athletics.havenwood.edu/track/records.html","Women's Discus — School Record: set 1987. Current leader 2003: F. Gretsch (-2.1m).","육상부 기록: 피오코 원반","err"]
 };
 const QR={
+ "havenwood cs freshman patch":["cl_v_scent","cl_v_patch","cl_v_rumor","irc_spoof","irc_patch","irc_whois","aim_veigar","irc_main"],
+ "carrel 4c abbott":["cl_j_carrel","cl_j_poll","cl_j_center","aim_jack","libcat","cl_main"],
+ "organic lab suppressants":["cl_c_wtb","cl_c_lab","cl_c_frat","aim_celeste","cl_v_patch","cl_main"],
+ "hounds 54 rawlings":["cl_d_quiet","cl_d_gym","cl_d_poll","aim_dane","cl_main"],
+ "hvn-cs irc logs":["irc_main","irc_whois","irc_spoof","irc_patch","aim_veigar","cl_v_scent"],
  "fear tomorrow seeds release":["seeds_lr","lj_rumor","ch_lineup","spin","lj_letters","indieforum","xanga","myspace","geo","kazaa"],
  "lantern room jan 9 tickets":["lr_tix","seeds_lr","lj_rumor","lj_trade","lr_stool","ch_lineup","ssu","cbr","indieforum"],
  "havenwood campus line":["cl_main","cl_sleeve","cl_siren","cl_coffee","cl_missed","cl_poll","cl_pocket","indieforum"],
@@ -333,6 +359,12 @@ function resultsFor(q){if(QR[q])return QR[q];const w=q.split(/\s+/).filter(x=>x.
  const hit=Object.keys(R).filter(k=>w.some(x=>(R[k][0]+' '+R[k][2]).toLowerCase().includes(x)));return hit.length?hit.slice(0,10):DEF;}
 
 const DEEP={
+ cl_v_scent:{view:"Sightings",find:"navy adidas"}, cl_v_rumor:{view:"Rants",find:"CS freshman genius"}, cl_v_patch:{view:"Lost & Found",find:"masking patches"},
+ cl_j_center:{view:"Sightings",find:"Support Center"}, cl_j_carrel:{view:"Rants",find:"carrel 4C with a leather binder"}, cl_j_poll:{view:"Poll",find:"leather binder for HOURS"},
+ cl_c_frat:{view:"Missed Connections",find:"Delta house party"}, cl_c_lab:{view:"Dorm Life",find:"organic synthesis lab"}, cl_c_wtb:{view:"Buy/Sell",find:"suppressants that DON'T"},
+ aim_veigar:{me:"v_maxwell",tab:"info"}, aim_jack:{me:"j_abbott",tab:"info"}, aim_celeste:{me:"c_qiagen",tab:"info"},
+ cl_d_quiet:{view:"Sightings",find:"#54 Rawlings"}, cl_d_gym:{view:"Dorm Life",find:"athlete dorm gym"}, cl_d_poll:{view:"Poll",find:"more than 3 words"}, aim_dane:{me:"rawlings54",tab:"info"},
+ irc_main:{view:"1211"}, irc_spoof:{view:"1209",find:"spoofed"}, irc_patch:{view:"1210",find:"route 27"}, irc_whois:{view:"whois"},
  seeds_lr:{view:"shows",find:"SEEDS",sel:".show"}, lr_tix:{view:"info",find:"Tickets",sel:"table.inf tr"}, lr_stool:{view:"guestbook",find:"step stool"},
  lj_rumor:{view:0,find:"[RUMOR]"}, lj_trade:{view:0,find:"[TRADE]"}, lj_peanut:{view:0,find:"PEANUT",comments:1}, lj_review:{view:0,find:"falsetto"}, lj_fic:{view:0,find:"[FIC]"}, lj_letters:{view:3},
  cl_seeds:{view:"Music",find:"FEAR TOMORROW new record"}, cl_coffee:{view:"HOT",day:4,find:"6 free coffees"}, cl_sleeve:{view:"HOT",find:"what's under the sleeves"}, cl_siren:{view:"HOT",find:"humanities blonde"},

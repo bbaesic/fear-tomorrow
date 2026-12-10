@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>#hvn-cs logs :: EFnet</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<style>
+  body{margin:0;background:#000;color:#fff;font-family:"Courier New",Courier,"Galmuri11",monospace;font-size:12px;-webkit-font-smoothing:none;}
+  .ko{display:block;font-family:"Galmuri9","Galmuri11",Gulim,monospace;font-size:10px;color:#a0a0a0;font-weight:normal;margin-top:1px;line-height:1.35;}
+  .wrap{max-width:640px;margin:10px auto;border:2px solid #0000ff;background:#000;}
+  .tb{background:#0000ff;color:#fff;font-weight:bold;padding:3px 6px;display:flex;justify-content:space-between;align-items:center;}
+  .tb .bt span{display:inline-block;width:14px;height:13px;margin-left:2px;border:1px solid #fff;text-align:center;line-height:12px;font-size:9px;}
+  .head{padding:8px 8px 6px;border-bottom:2px solid #0000ff;}
+  .head h1{margin:0;font-family:"Courier New",monospace;font-size:24px;letter-spacing:1px;}
+  .head h1 b{background:#0000ff;padding:0 6px;}
+  .head .sm{margin-top:4px;font-size:11px;}
+  .topic{padding:5px 8px;border-bottom:2px solid #0000ff;font-size:11px;}
+  .topic .lb{background:#fff;color:#0000ff;font-weight:bold;padding:0 4px;margin-right:4px;}
+  .users{padding:5px 8px;border-bottom:2px solid #0000ff;font-size:11px;}
+  .users span{margin-right:8px;white-space:nowrap;}
+  .nav{display:flex;flex-wrap:wrap;gap:4px;padding:6px 8px;border-bottom:2px solid #0000ff;}
+  .nav button{font-family:"Courier New","Galmuri11",monospace;font-size:11px;font-weight:bold;color:#fff;background:#000;border:2px solid #0000ff;padding:3px 7px;cursor:pointer;white-space:nowrap;}
+  .nav button.on{background:#0000ff;}
+  .log{padding:8px;}
+  .day{background:#0000ff;color:#fff;font-weight:bold;padding:2px 6px;margin-bottom:6px;}
+  .day + .ko{margin:-4px 0 8px;}
+  .l{margin:0 0 6px;word-break:break-word;}
+  .t{color:#c0c0c0;}
+  .n{font-weight:bold;}
+  .n.me{background:#fff;color:#0000ff;padding:0 2px;}
+  .sys{color:#fff;font-style:italic;}
+  .sys .t{font-style:normal;}
+  .paste{border-left:2px solid #0000ff;margin:2px 0 2px 10px;padding-left:6px;color:#c0c0c0;}
+  .whois{border:2px solid #0000ff;padding:6px 8px;}
+  .whois .l{margin-bottom:5px;}
+  .foot{text-align:center;font-size:10px;padding:8px;border-top:2px solid #0000ff;}
+  .construct{display:inline-block;padding:1px 3px;font-size:8px;background:repeating-linear-gradient(45deg,#ffd400 0 6px,#111 6px 12px);color:#fff;font-weight:bold;text-shadow:1px 1px 0 #000;border:1px solid #000;}
+  button{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;vertical-align:middle;box-sizing:border-box;}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="tb"><span>#hvn-cs logs - irc.havenwood.edu</span><span class="bt"><span>_</span><span>&#9633;</span><span>x</span></span></div>
+  <div class="head">
+    <h1><b>#hvn-cs</b> logs</h1>
+    <div class="sm">EFnet &middot; Havenwood CS unofficial channel &middot; log archive kept by kernel_panic
+      <span class="ko">EFnet · 헤이븐우드 컴공 비공식 채널 · 로그 보관: kernel_panic</span></div>
+    <div class="sm">logs are public. don't say anything you'd regret. (you will anyway.)
+      <span class="ko">로그는 공개됨. 후회할 말 하지 마. (어차피 하겠지만.)</span></div>
+  </div>
+  <div class="topic"><span class="lb">TOPIC</span>finals week: lab 2 open 24h | no homework dumps | 0x10 is NOT a TA, stop PMing him
+    <span class="ko">기말 주간: 전산실 2 24시간 개방 | 과제 통째로 올리기 금지 | 0x10은 조교 아님, 개인 메시지 그만 보내</span></div>
+  <div class="users" id="users"></div>
+  <div class="nav" id="nav"></div>
+  <div class="log" id="log"></div>
+  <div class="foot">&copy; 2003. Best viewed in 800x600 with Internet Explorer 6.0. <span class="construct">UNDER CONSTRUCTION</span> Under Construction <span class="construct">UNDER CONSTRUCTION</span></div>
+</div>
+<script>
+const USERS=["@kernel_panic","0x10","dr0p_tables","sudo_sandwich","pizza_cutter","lurker_99","segfault_sam"];
+// line: [time, nick|'*', text, ko]   nick '*' = system line, '~paste' = pasted code
+const DAYS={
+ "1208":{lb:"Mon 12/08",title:"Session Start: Mon Dec 08 23:01:12 2003",ko:"기록 시작: 2003년 12월 8일 월요일",lines:[
+  ["23:01","*","0x10 has joined #hvn-cs","0x10 입장"],
+  ["01:14","dr0p_tables","segfault on line 42 and the TA left at midnight","42번째 줄에서 세그폴트 나는데 조교 자정에 퇴근함"],
+  ["01:15","dr0p_tables","anyone","누구 없어"],
+  ["01:21","0x10","paste it. not the whole file. lines 30-50.","붙여 넣어요. 파일 통째로 말고. 30~50번째 줄만."],
+  ["01:22","~paste","free(node);\n...\nprintf(\"%d\", node->val);","(코드 붙여 넣음)"],
+  ["01:23","0x10","you freed it then used it. line 44.","해제해 놓고 썼잖아요. 44번째 줄."],
+  ["01:23","dr0p_tables","…oh","…아"],
+  ["01:24","dr0p_tables","0x10 ur a god. who ARE you","0x10 너 신이야. 정체가 뭐야"],
+  ["01:24","0x10","nobody.","아무도 아니에요."],
+  ["01:30","kernel_panic","he's online 11pm to 6am. every night. it's creepy","저 사람 밤 11시부터 새벽 6시까지 접속해 있음. 매일. 소름 돋음"],
+  ["01:31","0x10","it's called a job.","그걸 일이라고 해요."],
+  ["01:31","kernel_panic","what job","무슨 일"],
+  ["01:33","*","0x10 is now away (lab.)","0x10 자리 비움 (전산실.)"]]},
+ "1209":{lb:"Tue 12/09",title:"Session Start: Tue Dec 09 23:00:47 2003",ko:"기록 시작: 2003년 12월 9일 화요일",lines:[
+  ["02:40","sudo_sandwich","ok theory. 0x10 = the CS freshman valedictorian","자 가설. 0x10 = 컴공 신입 수석"],
+  ["02:40","kernel_panic","the one with the patch??","패치 붙인 그 애??"],
+  ["02:41","sudo_sandwich","same hours as the lab 2 night shift. same \"don't.\" energy","전산실 2 야간 근무랑 시간 똑같음. \"하지 마요.\" 하는 느낌도 똑같음"],
+  ["02:41","0x10","no.","아니요."],
+  ["02:42","sudo_sandwich","that's EXACTLY what he'd say","딱 그 애가 할 말인데"],
+  ["02:44","kernel_panic","/whois says ~v@lab2-ws07.havenwood.edu lol","/whois 치니까 ~v@lab2-ws07.havenwood.edu 나옴ㅋ"],
+  ["02:44","kernel_panic","ws07 is the night shift desk","ws07이 야간 근무 자리잖아"],
+  ["02:45","*","0x10 has quit (Connection reset by peer)","0x10 퇴장 (연결 끊김)"],
+  ["02:47","*","0x10 has joined #hvn-cs","0x10 입장"],
+  ["02:47","0x10","it's spoofed. y'all are wrong.","위장한 거예요. 너네 다 틀렸어요."],
+  ["02:47","sudo_sandwich","did he just say y'all","방금 y'all이라고 했냐"],
+  ["02:48","0x10","no.","아니요."]]},
+ "1210":{lb:"Wed 12/10",title:"Session Start: Wed Dec 10 22:58:03 2003",ko:"기록 시작: 2003년 12월 10일 수요일",lines:[
+  ["23:05","pizza_cutter","anyone know if the pharmacy on main st is open late? need masking patches before the 16th","메인가 약국 늦게까지 하는지 아는 사람? 16일 전에 마스킹 패치 사야 됨"],
+  ["23:06","pizza_cutter","wrong channel sorry","채널 잘못 왔다 미안"],
+  ["23:07","0x10","it closes at 9. the 24h one on route 27 has the old brand. back shelf, bottom.","거기 9시에 닫아요. 27번 국도 24시간 약국에 구형 있어요. 뒤쪽 선반 맨 아래."],
+  ["23:07","pizza_cutter","…how do u know that","…그걸 어떻게 알아"],
+  ["23:08","0x10","google.","구글이요."],
+  ["23:08","kernel_panic","it's 2003. google doesn't know which shelf","2003년이야. 구글은 무슨 선반인지 몰라"],
+  ["23:10","*","0x10 is now away (lab.)","0x10 자리 비움 (전산실.)"],
+  ["23:40","pizza_cutter","0x10 thank u. they had it","0x10 고마워. 있더라"],
+  ["23:58","0x10","np. use two if it's bad.","네. 심하면 두 장 붙여요."]]},
+ "1211":{lb:"Thu 12/11",title:"Session Start: Thu Dec 11 23:02:30 2003",ko:"기록 시작: 2003년 12월 11일 목요일",lines:[
+  ["03:15","kernel_panic","someone on campus line posted about the CS freshman's \"reputation\"","캠퍼스 라인에 누가 컴공 신입 \"소문\" 글 올렸던데"],
+  ["03:16","sudo_sandwich","that rumor is garbage. my cousin knew the guy who started it","그 소문 쓰레기임. 내 사촌이 그거 퍼뜨린 놈 알아"],
+  ["03:20","kernel_panic","0x10 u ok? u went quiet","0x10 괜찮아? 조용해졌네"],
+  ["03:22","0x10","busy.","바빠요."],
+  ["03:22","0x10","rule 2. admin's handling it.","규칙 2번. 관리자가 처리 중이에요."],
+  ["03:24","dr0p_tables","0x10 if it IS you. for the record nobody in here believes it","0x10 만약 진짜 너라면. 확실히 말해 두는데 여기서 그거 믿는 사람 아무도 없어"],
+  ["03:31","0x10","…","…"],
+  ["03:31","0x10","thanks.","고마워요."],
+  ["03:31","*","0x10 is now away (night shift.)","0x10 자리 비움 (야간 근무.)"],
+  ["03:32","sudo_sandwich","NIGHT SHIFT. he said night shift","야간 근무. 야간 근무라고 했어"],
+  ["03:32","kernel_panic","let him have this one","이번 건 그냥 넘어가 줘"]]}
+};
+const WHOIS=[
+ ["0x10 is ~v@lab2-ws07.havenwood.edu * nobody","0x10 = ~v@lab2-ws07.havenwood.edu * nobody(아무도 아님)"],
+ ["0x10 on #hvn-cs","0x10 접속 채널: #hvn-cs"],
+ ["0x10 using irc.efnet.net","0x10 접속 서버: irc.efnet.net"],
+ ["0x10 is away: lab.","0x10 자리 비움: 전산실."],
+ ["0x10 has been idle 47 mins, signed on Mon Dec 08 23:01:12","47분째 입력 없음, 12월 8일 월요일 23:01 접속"],
+ ["End of /WHOIS list.","/WHOIS 끝."]];
+let cur="1211";
+function esc(t){return String(t).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');}
+function line(l){
+ const t=`<span class="t">[${l[0]}]</span> `;
+ if(l[1]==='*')return `<div class="l sys">${t}*** ${esc(l[2])}<span class="ko">*** ${l[3]}</span></div>`;
+ if(l[1]==='~paste')return `<div class="l paste">${esc(l[2]).replace(/\n/g,'<br>')}<span class="ko">${l[3]}</span></div>`;
+ return `<div class="l">${t}<span class="n ${l[1]==='0x10'?'me':''}">&lt;${esc(l[1])}&gt;</span> ${esc(l[2])}<span class="ko">${l[3]}</span></div>`;}
+function render(){
+ document.getElementById('users').innerHTML=`<b>${USERS.length} users:</b> `+USERS.map(u=>`<span>${u}</span>`).join(' ');
+ const keys=Object.keys(DAYS);
+ document.getElementById('nav').innerHTML=keys.map(k=>`<button class="${k===cur?'on':''}" onclick="cur='${k}';render()">${DAYS[k].lb}</button>`).join('')+
+  `<button class="${cur==='whois'?'on':''}" onclick="cur='whois';render()">/whois 0x10</button>`;
+ let h;
+ if(cur==='whois'){h=`<div class="day">/whois 0x10</div><span class="ko">0x10 사용자 정보 조회</span><div class="whois">`+WHOIS.map(w=>`<div class="l">${esc(w[0])}<span class="ko">${w[1]}</span></div>`).join('')+`</div>`;}
+ else{const d=DAYS[cur];h=`<div class="day">${d.title}</div><span class="ko">${d.ko}</span>`+d.lines.map(line).join('');}
+ document.getElementById('log').innerHTML=h;
+}
+render();
+function __flash(sel,text){const els=[...document.querySelectorAll(sel)].filter(e=>e.textContent.indexOf(text)>-1);const el=els[0];if(!el)return;
+ el.style.scrollMarginTop='70px';el.scrollIntoView({block:'start'});const o=el.style.outline;el.style.outline='1px solid #ffcc00';el.style.outlineOffset='1px';setTimeout(()=>{el.style.outline=o;},2200);}
+function __readHash(){const m=location.hash.match(/deep=([^&]+)/);if(m&&window.openDeep){try{openDeep(JSON.parse(decodeURIComponent(m[1])));}catch(e){}}}
+window.openDeep=function(d){if(d.view)cur=d.view;render();if(d.find)setTimeout(()=>__flash('.l',d.find),30);};
+__readHash();
+</script>
+</body>
+</html>
