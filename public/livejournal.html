@@ -377,10 +377,28 @@ const MOODIMG={"hopeful": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAADwAAAA
 const MOOD={hopeful:":)",bouncy:"^^","sleep deprived but happy":"-_-",hysterical:"O!",shook:"O_O",giddy:"^o^","deaf and in love":"<3","weak in the knees":"@_@",ecstatic:"XD","nervous (first fic!!)":";;",sappy:"T_T",accomplished:"B)",overheated:"@_@","tipsy (on feelings)":"~_~",vindicated:"B)",generous:":D"};
 function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
 const mem={};
-function userC(i){const k='lj_c_'+E[i].d+E[i].time;let v=store(k);if(v==null)v=mem[k]||'[]';try{return JSON.parse(v);}catch(e){return [];}}
+/* shared comments (Cloudflare KV via /api/c); falls back to this browser only if the API can't be reached */
+const API='/api/c';let shared=null,posting=false;
+function ckey(i){return 'lj_c_'+E[i].d+E[i].time;}
+function softDraw(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(softDraw,1500);return;}draw();}
+function loadShared(){const ks=E.map((e,i)=>e.lock?null:ckey(i)).filter(Boolean).concat('lj_letters');
+ fetch(API+'?'+ks.map(k=>'k='+encodeURIComponent(k)).join('&'),{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{shared=j;softDraw();}).catch(()=>{});}
+function postShared(body,ok,lf){if(posting)return;posting=true;
+ const local=()=>{if(shared)xp('couldn\'t post right now. try again later.<span class="ko">지금은 올릴 수 없어요. 잠시 후 다시 시도해 주세요.</span>');else lf();};
+ fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify(body)})
+ .then(r=>r.json().catch(()=>({})).then(j=>({r,j})))
+ .then(({r,j})=>{posting=false;if(r.ok&&j.ok){if(!shared)shared={};shared[body.k]=j.list;ok();}
+  else if(r.status===429)xp('slow down! wait a few seconds and try again. -_-<span class="ko">잠깐만요! 몇 초 뒤에 다시 올려 주세요. -_-</span>');
+  else if(r.status===413)xp('too long! keep it under 1000 characters.<span class="ko">너무 길어요! 1000자 안으로 줄여 주세요.</span>');
+  else if(r.status===404||r.status===405)lf();
+  else xp('couldn\'t post right now. try again later.<span class="ko">지금은 올릴 수 없어요. 잠시 후 다시 시도해 주세요.</span>');})
+ .catch(()=>{posting=false;local();});}
+function userC(i){const k=ckey(i);if(shared)return shared[k]||[];let v=store(k);if(v==null)v=mem[k]||'[]';try{return JSON.parse(v);}catch(e){return [];}}
 function addC(i){const n=document.getElementById('cn'+i).value.trim()||'anonymous',t=document.getElementById('ct'+i).value.trim();
- if(!t){xp('write something first! -_-');return;}const k='lj_c_'+E[i].d+E[i].time;const a=userC(i);a.push([n.replace(/</g,'&lt;'),t.replace(/</g,'&lt;')]);
- const j=JSON.stringify(a);mem[k]=j;store(k,j);formOpen[i]=false;opened[i]=true;draw();}
+ if(!t){xp('write something first! -_-');return;}const k=ckey(i);
+ postShared({k:k,n:n,t:t},()=>{formOpen[i]=false;opened[i]=true;draw();},()=>{
+ let v=store(k);if(v==null)v=mem[k]||'[]';let a;try{a=JSON.parse(v);}catch(e){a=[];}a.push([n.replace(/</g,'&lt;'),t.replace(/</g,'&lt;')]);
+ const j=JSON.stringify(a);mem[k]=j;store(k,j);formOpen[i]=false;opened[i]=true;draw();});}
 const formOpen={};
 function xp(m){document.getElementById('xpalm').innerHTML=m;document.getElementById('xpal').style.display='block';}
 function joinComm(){if(store('lj_joined')||mem.joined){xp('you\'re already a member! ^_^<span class="ko">이미 멤버예요! ^_^</span>');return;}
@@ -421,16 +439,18 @@ function entry(e,i){
    <div style="margin-top:6px">Birth year: 19<input id="gy${i}" maxlength="2" placeholder="__">&nbsp;<button class="pill" onclick="gate(${i})">Request access</button></div><div id="gs${i}" style="margin-top:6px"></div></div>`;
  const all=e.c.concat(userC(i));const cnt=all.filter(c=>c[0]!==null).length;
  const cm=opened[i]?`<div class="cmts">`+all.map(cmHTML).join('')+`</div>`:'';
- const form=formOpen[i]?`<div class="cform">Name: <input id="cn${i}" placeholder="your lj username"><br>Comment:<textarea id="ct${i}"></textarea><button class="pill" onclick="addC(${i})">Post Comment</button> <button class="pill" onclick="formOpen[${i}]=false;draw()">Cancel</button></div>`:'';
+ const form=formOpen[i]?`<div class="cform">Name: <input id="cn${i}" maxlength="40" placeholder="your lj username"><br>Comment:<textarea id="ct${i}" maxlength="1000"></textarea><button class="pill" onclick="addC(${i})">Post Comment</button> <button class="pill" onclick="formOpen[${i}]=false;draw()">Cancel</button></div>`:'';
  const mf=MOODIMG[e.mood]?`<img class="mfi" src="${MOODIMG[e.mood]}" alt="">`:'';
  return `<div class="entry" id="e${i}">${head}<div class="ebody">${b}<div class="meta"><b>Current mood:</b> ${e.mood}${mf}<br><b>Current music:</b> ${e.music}</div></div>
   <div class="efoot"><button onclick="opened[${i}]=!opened[${i}];draw()">${opened[i]?'Hide comments':'Read '+cnt+' comments'}</button> | <a class="cut" onclick="formOpen[${i}]=!formOpen[${i}];draw()">Leave a comment</a></div>${form}${cm}</div>`;}
 const MEMBERS=[["Thies","티스"],["Robin","로빈"],["Zen","젠"],["Fioco","피오코"],["Jett","제트"],["Everyone","전원"]];
-function userL(){let v=store('lj_letters');if(v==null)v=mem.letters||'[]';try{return JSON.parse(v);}catch(e){return [];}}
+function userL(){if(shared)return shared['lj_letters']||[];let v=store('lj_letters');if(v==null)v=mem.letters||'[]';try{return JSON.parse(v);}catch(e){return [];}}
 function sendL(){const to=document.getElementById('lto').value,n=document.getElementById('lname').value.trim()||'anonymous',t=document.getElementById('ltext').value.trim();
  if(!t){xp('write your letter first! ^_^<span class="ko">편지 내용을 먼저 써 주세요! ^_^</span>');return;}
- const a=userL();a.push([n.replace(/</g,'&lt;'),'To: '+to+' — '+t.replace(/</g,'&lt;')]);const j=JSON.stringify(a);mem.letters=j;store('lj_letters',j);
- xp('Your letter has been added to the box! ♥︎<span class="ko">편지가 상자에 들어갔어요! ♥︎</span>');draw();}
+ const done=()=>{xp('Your letter has been added to the box! ♥︎<span class="ko">편지가 상자에 들어갔어요! ♥︎</span>');draw();};
+ postShared({k:'lj_letters',n:n,to:to,t:t},done,()=>{
+ let v=store('lj_letters');if(v==null)v=mem.letters||'[]';let a;try{a=JSON.parse(v);}catch(e){a=[];}
+ a.push([n.replace(/</g,'&lt;'),'To: '+to+' — '+t.replace(/</g,'&lt;')]);const j=JSON.stringify(a);mem.letters=j;store('lj_letters',j);done();});}
 function letters(){const L=LETTER;
  let h=`<div class="entry"><div class="ehead"><div class="upic" style="background:#fff url(${L.pic[0]}) center/cover no-repeat"></div><div>
   <div class="date">${L.d} | ${L.time}</div><div class="subj">&#9993;&#65038; FAN LETTERS for the 01.09 release show<span class="ko">1/9 발매 공연 때 전달할 팬레터함</span></div>
@@ -438,7 +458,7 @@ function letters(){const L=LETTER;
   <div class="ebody">${L.body.map(x=>`<p>${x[0]}<span class="ko">${x[1]}</span></p>`).join('')}</div>
   <div class="cform"><b>Write a letter</b><span class="ko">편지 쓰기</span>
    To: <select id="lto">${MEMBERS.map(m=>`<option>${m[0]}</option>`).join('')}</select><br>
-   From: <input id="lname" placeholder="your lj username"><br>Letter:<textarea id="ltext"></textarea>
+   From: <input id="lname" maxlength="40" placeholder="your lj username"><br>Letter:<textarea id="ltext" maxlength="1000"></textarea>
    <button class="pill" onclick="sendL()">Put in the box &#9993;&#65038;</button></div></div>`;
  const all=L.c.concat(userL());
  h+=`<div class="subj" style="margin:6px 0">&#9993;&#65038; letters in the box: ${all.filter(c=>!c[3]).length}</div>`;
@@ -477,7 +497,7 @@ function calendar(title,startDow,days,map){
   h+= d in map?`<td class="has"><a onclick="goE(${map[d]})">${d}</a></td>`:`<td>${d}</td>`;
   if(dow===6&&d<days)h+='</tr><tr>';}
  return h+'</tr></table>';}
-draw();setCount();
+draw();setCount();loadShared();
 
 function __flash(sel,text){const els=[...document.querySelectorAll(sel)].filter(e=>e.textContent.indexOf(text)>-1);const el=els[0];if(!el)return;
  el.style.scrollMarginTop='70px';el.scrollIntoView({block:'start'});const o=el.style.outline;el.style.outline='1px solid #ffcc00';el.style.outlineOffset='1px';setTimeout(()=>{el.style.outline=o;},2200);}

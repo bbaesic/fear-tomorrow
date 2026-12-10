@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Campus Line :: Havenwood Anonymous Board</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/galmuri/dist/galmuri.css">
+<style>
+  :root{--g:#c0c0c0;--hi:#ffffff;--lo:#808080;--dk:#000;--blue:#0033ff;}
+  body{margin:0;background:#000;font-family:"Galmuri11","Galmuri9","Courier New",monospace;font-size:12px;color:#000;-webkit-font-smoothing:none;}
+  .preview-bar{background:#000;color:#ccc;padding:6px 10px;font-family:Arial,sans-serif;font-size:12px;}
+  .bevel{border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo),inset 1px 1px 0 #dfdfdf;}
+  .sunk{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);box-shadow:inset 1px 1px 0 var(--dk);}
+  .page{width:auto;max-width:760px;box-sizing:border-box;margin:14px auto;background:var(--g);padding:4px;}
+  .titlebar{background:linear-gradient(90deg,#000080 0%,#2a3fd6 45%,#8fb4f0 85%,#c8d8f8 100%);color:#fff;display:flex;justify-content:space-between;align-items:center;padding:3px 4px;font-weight:bold;}
+  .titlebar .btns span{color:#000;}
+  .titlebar .btns span{display:inline-block;width:16px;height:14px;margin-left:2px;text-align:center;line-height:12px;font-size:10px;background:var(--g);}
+  .header{background:linear-gradient(90deg,#000080 0%,#2a3fd6 45%,#8fb4f0 85%,#c8d8f8 100%);margin:4px;padding:10px 12px;}
+  .header h1{margin:0;font-family:"Galmuri11",monospace;font-size:28px;color:#fff;letter-spacing:2px;}
+  .header .tag{font-size:12px;color:#fff;margin-top:4px;}
+  .header .ko{color:#dfe6ff;}
+  .ko{display:block;font-family:"Galmuri9","Galmuri11",monospace;font-size:10px;color:#666;font-weight:normal;margin-top:2px;line-height:1.35;}
+  .marquee{margin:0 4px;background:#000;padding:3px 0;color:#6f9bff;font-weight:bold;}
+  .stats{display:flex;justify-content:space-between;padding:4px 6px;margin:4px;}
+  .counter{background:#000;color:#0f0;padding:0 4px;letter-spacing:2px;}
+  .nav{padding:4px;margin:0 4px;display:flex;flex-wrap:wrap;gap:4px;}
+  .nav button{font-family:"Galmuri11",monospace;font-size:12px;padding:3px 8px;background:var(--g);cursor:pointer;color:#000;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo);}
+  .nav button.on{border-color:var(--dk) var(--hi) var(--hi) var(--dk);box-shadow:inset 1px 1px 0 var(--lo);background:#d8d8d8;font-weight:bold;}
+  .content{margin:4px;padding:8px;background:var(--g);}
+  .catname{font-size:16px;font-weight:bold;color:var(--blue);border-bottom:2px solid var(--blue);margin:0 0 8px;padding-bottom:2px;}
+  table.post{width:100%;border-collapse:separate;border-spacing:0;margin-bottom:10px;background:var(--g);padding:2px;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);}
+  .post th{background:var(--g);text-align:left;padding:4px 6px;font-size:12px;color:var(--blue);}
+  .post th .meta{display:block;text-align:right;margin-top:2px;font-weight:normal;font-size:10px;color:#404040;}
+  .post td{padding:6px 8px;vertical-align:top;background:var(--g);}
+  .body{border:2px solid;border-color:var(--lo) var(--hi) var(--hi) var(--lo);}
+  .sticky th{background:var(--g);color:var(--blue);}
+  
+  .daily th{background:var(--g);color:var(--blue);}
+  
+  .cmts{border-top:1px solid var(--lo);}
+  .c{margin:3px 0 7px;}
+  .c .who{color:var(--blue);font-weight:bold;}
+  .r{margin-left:22px;}
+  .new{color:#f00;font-weight:bold;font-size:10px;margin-left:4px;animation:blink 1s steps(1) infinite;}
+  @keyframes blink{50%{visibility:hidden}}
+  .smile{width:15px;height:15px;vertical-align:-3px;margin:0 1px;image-rendering:pixelated;}
+  .poll{width:100%;margin:4px 0;}
+  .votebtn{font-family:"Galmuri11",monospace;font-size:12px;padding:3px 14px;background:var(--g);cursor:pointer;border:2px solid;border-color:var(--hi) var(--dk) var(--dk) var(--hi);box-shadow:inset -1px -1px 0 var(--lo);}
+  .votebtn:active{border-color:var(--dk) var(--hi) var(--hi) var(--dk);}
+  .poll a,.body a{color:var(--blue);}
+  .poll td{padding:2px 4px;font-size:12px;background:var(--g);}
+  .bar{height:11px;background:var(--blue);border:1px solid #000;}
+  .pages{text-align:center;padding:6px;margin:4px;}
+  .pages span{color:var(--blue);text-decoration:underline;margin:0 3px;}
+  .footer{text-align:center;padding:6px;margin:4px;font-size:11px;}
+  .construct{display:inline-block;padding:1px 3px;font-size:9px;background:repeating-linear-gradient(45deg,#ffd400 0 6px,#111 6px 12px);color:#fff;font-weight:bold;text-shadow:1px 1px 0 #000;border:1px solid #000;}
+  .nav button{line-height:1.25;vertical-align:top;}
+  .post td,.post th{word-break:break-word;}
+  table.post{table-layout:fixed;}
+  @media (max-width:600px){ .page{margin:6px;} .content{padding:5px;} .header h1{font-size:22px;} .r{margin-left:12px;} .poll td[width]{width:auto;} }
+
+  /* center text in every button */
+  button{display:inline-flex;align-items:center;justify-content:center;text-align:center;line-height:1.15;vertical-align:middle;box-sizing:border-box;}
+</style>
+</head>
+<body>
+
+<div class="page bevel">
+  <div class="header sunk">
+    <h1>&#9733; Campus Line &#9733;</h1>
+    <div class="tag">Havenwood's anonymous board &mdash; no names, no drama (lol jk) ^_^
+      <span class="ko">헤이븐우드 익명 게시판 — 실명 금지, 싸움 금지 (농담ㅋ) ^_^</span></div>
+  </div>
+  <div class="marquee sunk"><marquee scrollamount="4">&#9733; FINALS WEEK &mdash; Library open 24hrs &#9733; Free coffee @ dining hall Mon&ndash;Thu 9pm&ndash;12am &#9733; Winter break starts 12/19 &mdash; check the Ride Board! &#9733;</marquee></div>
+  <div class="stats sunk">
+    <div>You are visitor <span class="counter">004719</span></div>
+    <div>Users online: <b>23</b> (anonymous: 23)</div>
+  </div>
+  <div class="nav" id="nav"></div>
+  <div class="content sunk" id="content"></div>
+  <div class="pages">Pages: <b>[1]</b> <span>2</span> <span>3</span> <span>4</span> &hellip; <span>Next &raquo;</span></div>
+  <div class="footer sunk">&copy; 2003. Best viewed in 800x600 with Internet Explorer 6.0. <span class="construct">UNDER CONSTRUCTION</span> Under Construction <span class="construct">UNDER CONSTRUCTION</span></div>
+</div>
+
+<script>
+// p(title, ko, body, bodyKo, comments, isNew) ; comment: [text, ko, replies]
+const P=(t,tk,b,bk,c,n)=>({t,tk,b,bk,c:c||[],n:!!n});
+const C=(t,k,r)=>({t,k,r:r||[]});
+
+const sticky=P("[ADMIN] Board Rules — READ BEFORE POSTING","[관리자] 게시판 규칙 — 글 쓰기 전에 읽을 것",
+"1. no real names. last names only if they're like, famous-ish<br>2. no flame wars<br>3. stop asking if FT is \"single.\" we don't know. nobody knows",
+"1. 실명 금지. 성은 좀 유명한 사람만 됨 / 2. 키보드 배틀 금지 / 3. FT 멤버 \"솔로냐\"고 그만 물어봐. 우리도 몰라. 아무도 몰라");
+
+const daily={
+1:P("grilled cheese + tomato soup on day 1 of finals. they KNOW ♥︎","기말 첫날에 그릴드 치즈랑 토마토 수프. 식당이 우리 맘을 앎 ♥︎",
+"comfort food before my stats final. if i fail at least i was warm","통계 기말 전에 위로 음식. 망해도 따뜻하게 망함",
+[C("the spaghetti meatballs at dinner BOUNCE. i tested it. don't ask","저녁 미트볼 스파게티 미트볼 튕김. 실험해 봄. 묻지 마"),
+ C("library crew assemble @ midnight, free coffee w/ student ID. w00t","도서관 밤샘팟 자정에 집합, 학생증 내면 커피 무료. 와아")]),
+2:P("FT's Burmester ate a taco with a knife and fork","FT 버메스터가 타코를 나이프랑 포크로 먹음",
+"TACO TUESDAY and this man is cutting it into little squares like it's a steak","타코 화요일인데 이 사람 스테이크처럼 작은 네모로 썰고 있음",
+[C("it's a european thing probably. let him live","유럽 스타일인 듯. 냅둬"),
+ C("the cherry bomb girl sat with him and they didn't talk at all. just vibes. ^_^","체리 밤 여자분이 같이 앉았는데 둘이 대화를 아예 안 함. 그냥 분위기만 ^_^"),
+ C("mac &amp; cheese at dinner was actually good?? who are you and what did you do to our dining hall","저녁 맥앤치즈가 맛있었다고?? 너 누구야 우리 학식 어떻게 한 거야")]),
+3:P("RAMEN NIGHT tonight, the Chronicle kid is back","오늘 라면의 날, 크로니클 그 애 또 왔음",
+"camping by the ramen line w/ a tape recorder AGAIN. just say \"it's fine\" and walk away [:lol:]","또 녹음기 들고 라면 줄 옆에 잠복 중. \"괜찮아요\" 하고 지나가면 됨 [:lol:]",
+[C("i said \"it's fine\" and he wrote it down like it was a crime","\"괜찮아요\" 했더니 무슨 범죄 진술처럼 받아 적음"),
+ C("the meatloaf is a lie. do not trust the meatloaf -_-","미트로프는 거짓말임. 미트로프 믿지 마 -_-"),
+ C("waffle bar was out by 8:30 this morning. woke up early for NOTHING T_T","아침 와플 바 8시 반에 다 떨어짐. 일찍 일어난 거 헛수고 T_T")]),
+4:P("someone took 6 free coffees at once. SIR","누가 무료 커피 여섯 잔을 한 번에 가져감. 저기요",
+"last free coffee night of finals and this guy just stacks them like legos","기말 무료 커피 마지막 날인데 이 사람 레고처럼 쌓아 감",
+[C("lol that's SSU's drummer. he's NOT drinking them btw. they're for someone else ;)","ㅋㅋ SSU 드러머임. 본인이 마시는 거 아님. 다른 사람 거임 ;)"),
+ C("FT's Stainway took ONE and left a dollar in the tip jar. it's FREE coffee. what a man","FT 스테인웨이는 한 잔 가져가고 팁 통에 1달러 넣음. 무료 커피인데. 진짜 남자임"),
+ C("pour one out for my GPA","내 학점에 묵념")]),
+5:P("the tall girl from FT ate 20 wings in silence and left","FT 키 큰 언니가 말없이 윙 스무 개 먹고 감",
+"didn't say a word. didn't look up. stacked the bones in a perfect pile. legend","한마디도 안 함. 고개도 안 듦. 뼈를 완벽하게 쌓아 놓고 감. 전설",
+[C("she squinted at the menu board for like a full minute before ordering lol","주문 전에 메뉴판 1분 동안 찡그리고 봄ㅋ"),
+ C("the little redhead from the Chronicle was stealing her fries and she just LET him","크로니클 쪼끄만 빨간 머리가 감자튀김 뺏어 먹는데 그냥 냅둠"),
+ C("no late night coffee on friday?? talk to the hand, dining hall","금요일엔 야식 커피 없음?? 학식 너 실망이다")]),
+6:P("no dinner on weekends = microwave ramen again","주말 저녁 없음 = 또 전자레인지 라면",
+"the circle of life","이것이 인생",
+[C("eat a big lunch. burgers &amp; tots till 3. this is the way","점심 많이 먹어. 3시까지 버거랑 탓츠. 이게 정답"),
+ C("omelet guy at brunch remembered my order. i'm gonna cry","브런치 오믈렛 아저씨가 내 주문 기억함. 울 것 같음")]),
+0:P("sunday brunch hungover crew where u at","일요일 브런치 숙취팟 어디 있냐",
+"eggs benedict and sunglasses indoors. we ride at 9","에그 베네딕트에 실내 선글라스. 9시에 출발",
+[C("roast turkey for lunch?? it's basically christmas already ♪","점심 로스트 터키?? 거의 크리스마스임 ♪"),
+ C("FT's Ibanez showed up at 11:58 in the same clothes as friday. respect","FT 아이바네즈 브런치 끝나기 2분 전에 금요일이랑 같은 옷 입고 옴. 존경")])
+};
+
+const cats={
+"HOT":[
+P("arch dept Stainway, what's under the sleeves?? o_O","건축과 스테인웨이, 소매 안에 뭐 있음?? o_O",
+"pulled an all-nighter in the studio for finals and he was there at 5am. AGAIN. it's hella hot in there and he NEVER rolls up his sleeves","기말 때문에 설계실에서 밤샜는데 그 사람 새벽 5시에 또 와 있음. 거기 엄청 더운데 소매를 절대 안 걷음",
+[C("saw ink on his wrist once. like LETTERS. he caught me looking and i was like \"my bad\" and RAN [:eek:]","손목에 잉크 봤음. 글자 같은 거. 쳐다보는 거 들켜서 \"아 죄송\" 하고 튐 [:eek:]"),
+ C("dude is 6'5. talk to the hand, i'm not getting near that","그 사람 196임. 난 안 가. 됐어"),
+ C("beanie stays on INDOORS. man has secrets fo shizzle","실내에서도 비니 안 벗음. 비밀 많은 남자 확실함"),
+ C("he held the studio door for me once without looking up. i think about it daily","나 고개도 안 들고 설계실 문 잡아 준 적 있음. 매일 생각함")],true),
+"DAILY",
+P("humanities blonde \"siren\" — anyone actually made eye contact??","인문대 금발 세이렌, 눈 마주친 사람 있음??",
+"sat behind him in Lit 210 ALL semester and only saw the back of his head. good head tho ♥︎","문학 210 한 학기 내내 뒤에 앉았는데 뒤통수만 봄. 뒤통수는 예쁨 ♥︎",
+[C("he looked at me once in the library and i forgot my own student ID number. that's hot","도서관에서 한 번 눈 마주쳤는데 내 학번 까먹음. 개쩖"),
+ C("DON'T call him siren to his face. trust me. just don't go there","면전에서 세이렌이라고 부르지 마. 진짜. 그 얘긴 꺼내지도 마"),
+ C("borrowed his notes once. his handwriting looks like a 50 yr old professor's. i was not ready","노트 한 번 빌렸는데 글씨가 50살 교수님 글씨임. 마음의 준비가 안 됐었음"),
+ C("he has a library fine btw. the siren is human after all :P","그 사람 도서관 연체료 있음ㅋ 세이렌도 결국 사람이었음 :P")]),
+P("FT's Stainway vs SSU's Fender. tallest hottest guy on campus. GO","FT 스테인웨이 vs SSU 펜더. 캠퍼스 제일 크고 잘생긴 남자. 시작",
+"one is 6'5 and looks like he'd fight god. one is 6'3 and looks like he'd buy you lunch","한 명은 196에 신이랑 싸울 것 같음. 한 명은 190에 점심 사 줄 것 같음",
+[C("fender. he has DIMPLES. case closed","펜더. 보조개 있음. 끝"),
+ C("stainway. danger is a personality ♥︎","스테인웨이. 위험한 게 매력임 ♥︎"),
+ C("uhh guys he's literally reading this [:rolleyes:]","저기 얘들아 그 사람 지금 이거 읽고 있어 [:rolleyes:]",
+   [C("WHICH ONE","누구 말하는 건데")])],true)
+],
+"Sightings":[
+P("Havenwood Hounds #54 Rawlings. has he said ONE word this week?","Havenwood Hounds 54번 롤링스, 이번 주 말 한마디 없음?",
+"dining hall, back corner table, alone. three trays stacked. pays with the athlete scholarship meal tickets, eats all of it in 15 min, leaves. not a word. it's thursday","학생 식당 맨 뒤 구석 자리, 혼자. 식판 세 개 쌓아 둠. 체육 장학생 식권으로 계산하고 15분 만에 다 먹고 나감. 한마디도 없음. 오늘 목요일임",
+[C("a freshman reached for his cornbread by accident. he just said \"mine.\" the freshman apologized to the TRAY","신입생이 실수로 걔 콘브레드에 손 뻗었는데 \"내 거.\" 한마디 함. 신입생이 식판한테 사과함"),
+ C("he's the defensive captain. he doesn't talk, he points and people move","디펜스 주장임. 말 안 함. 손가락으로 가리키면 사람들이 움직임"),
+ C("farmer tan on those arms + the grey eyes. ok bulldozer i see you","팔에 농사꾼 탠 자국에 그 회색 눈. 오케이 불도저 인정"),
+ C("weird thing. i sat near him after practice and he smelled like… nothing. a linebacker. after practice. NOTHING","이상한 거. 훈련 끝나고 근처에 앉았는데 아무 냄새도 안 났음. 라인배커가. 훈련 끝나고. 아무것도",
+   [C("he's an alpha. look at him. big alphas are just like that","알파잖아. 생긴 거 봐. 덩치 큰 알파는 원래 그럼"),
+    C("…are they tho","…진짜 그럼?")])],true),
+
+P("CS freshman in the navy adidas jacket smells like NOTHING. explain","네이비 아디다스 져지 입은 컴공 신입생 아무 냄새도 안 남. 설명 좀",
+"computer lab night shift, 3am, room full of alphas cramming for finals. everyone reeks. he walks past and it's like… air. zero. how","전산실 야간, 새벽 3시, 기말 벼락치기하는 알파들로 꽉 찬 방. 다들 냄새 진동함. 근데 그 애가 지나가면 그냥… 공기. 제로. 어떻게 된 거임",
+[C("there's a little peach colored sticker thing under his collarbone. saw it when he reached for the top shelf","쇄골 아래에 살구색 스티커 같은 거 있음. 위 선반에 손 뻗을 때 봤음",
+   [C("that's a masking patch dude. the old pharmacy kind","그거 마스킹 패치임. 약국에서 파는 구형"),
+    C("so he's an omega?? [:eek:]","그럼 오메가라는 거?? [:eek:]"),
+    C("or an alpha hiding a rut. could be either. stop guessing","아니면 러트 숨기는 알파거나. 둘 다 가능. 그만 추측해")]),
+ C("some guy stopped dead in the doorway and he went \"move.\" then \"y'all need to—\" and stopped himself. SOUTHERN??","누가 문간에서 딱 멈췄더니 \"비켜요.\" 하고 \"너네들 진짜—\" 하다가 말 끊음. 남부 사람??"),
+ C("those sleepy eyes are ORANGE btw. like actually orange. i'm not ok","그 졸린 눈 주황색임. 진짜 주황. 나 괜찮지 않음"),
+ C("he fixed the lab 2 printer in 40 seconds without looking at it. CS valedictorian for a reason","전산실 2 프린터를 안 보고 40초 만에 고침. 괜히 컴공 수석이 아님")],true),
+P("stats valedictorian walks into the Secondary Gender Support Center on the 21st. EVERY month","통계과 수석이 매달 21일에 제2성 지원센터 들어감. 매달",
+"10am sharp. doesn't look around, doesn't pull his collar up, just walks in like it's his office. most alphas would rather die than be seen going in there","오전 10시 정각. 두리번거리지도 않고 옷깃도 안 세우고 자기 사무실 들어가듯 들어감. 대부분 알파는 거기 들어가는 거 들키느니 죽음을 택함",
+[C("so he's an alpha. i mean. look at him. obviously","그러니까 알파라는 거지. 아니 생긴 거 봐. 당연함"),
+ C("the center keeps RECORDS. he does not care. at all. that's either really brave or really arrogant","센터는 기록 남음. 그 사람 신경 하나도 안 씀. 진짜 용감하거나 진짜 오만하거나",
+   [C("it's Abbott. it's arrogant","에벗이잖아. 오만한 거임")]),
+ C("he walked past me in the stacks and it smelled like eucalyptus and cold mint. like 5am in winter. ngl kind of hot","서가에서 내 옆 지나가는데 유칼립투스랑 서늘한 민트 냄새 났음. 겨울 새벽 5시 같은. 솔직히 좀 좋았음"),
+ C("dec 21 is during BREAK. he's staying on campus just to keep the appointment?? [:eek:]","12월 21일 방학인데. 예약 지키려고 학교에 남는다고?? [:eek:]")],true),
+
+P("art bldg guy w/ the bangs, has ANYONE talked to him","미술대 앞머리, 말 걸어 본 사람?",
+"his bangs cover his ENTIRE eyes. how does he paint. how does he WALK","앞머리가 눈을 완전히 덮음. 그림은 어떻게 그림. 걸어 다니는 건 어떻게 함",
+[C("i said hi. he said \"…yeah.\" that's literally the whole story -_-","인사했더니 \"…어.\" 끝. 진짜 그게 다임 -_-"),
+ C("he cuts his own hair. you can TELL. but somehow it works?? so random","머리 직접 자름. 티 남. 근데 왜 어울림?? 뭔데"),
+ C("only person he talks to is FT's Stainway. they just sit on the art bldg steps not talking. kinda sweet","말 섞는 사람이 FT 스테인웨이뿐임. 둘이 미술관 계단에 말없이 앉아 있음. 좀 훈훈함")]),
+P("Chronicle reporter Ovetion sighting #47","크로니클 기자 오베이션 목격담 47번째",
+"tiny redhead sprinting across the quad w/ a tape recorder yelling \"NO COMMENT IS A COMMENT!!\"","쪼끄만 빨간 머리가 녹음기 들고 \"노코멘트도 코멘트거든요!!\" 하면서 광장 질주",
+[C("he interviewed me for the dining hall piece and got mad when i said the food was \"fine\"","학식 기사로 인터뷰했는데 밥 \"괜찮다\"니까 화냄"),
+ C("wait is that the same guy from cherry bomb??","잠깐 체리 밤 걔랑 같은 사람 아님??",
+   [C("as if. that one's like 6'5. this one is pocket sized","퍽이나. 그쪽은 195고 이쪽은 주머니 사이즈임"),
+    C("DO NOT say that where he can hear you [:rolleyes:]","걔 들리는 데서 그 말 절대 하지 마 [:rolleyes:]")])]),
+P("wtf is the metal clanging at the throwing field every night","투척장 밤마다 쇠 던지는 소리 뭐냐",
+"11pm, 12am, EVERY night. thud… thud… my dorm faces the field and i have a final tmrw T_T","밤 11시, 12시, 매일. 쿵… 쿵… 기숙사가 운동장 쪽인데 나 내일 기말임 T_T",
+[C("it's FT's Gretsch. track team, discus. apparently she doesn't sleep","FT 그레치임. 육상부 원반. 잠을 안 잔다는 듯"),
+ C("she squinted at me like she was gonna throw ME next","나 보고 눈 찡그리길래 다음은 나를 던질 줄",
+   [C("lol she just can't see far. she squints at everyone. she's actually chill","ㅋㅋ 그냥 눈이 나빠서 그럼. 다 그렇게 봄. 알고 보면 착함")])]),
+P("first snow + FT's Stainway + the siren = i'm deceased","첫눈 + FT 스테인웨이 + 세이렌 = 나 사망",
+"they were walking past the library and Stainway held his umbrella over the siren the WHOLE time. his own shoulder was covered in snow","도서관 앞 지나가는데 스테인웨이가 세이렌 쪽으로 우산을 내내 씌워 줌. 자기 어깨엔 눈 다 쌓임",
+[C("i need to sit down","나 좀 앉아야겠음"),
+ C("they're just friends calm down lol","그냥 친구야 진정해ㅋ",
+   [C("FRIENDS DON'T DO THAT","친구는 그런 거 안 해")])],true)
+],
+"Missed Connections":[
+P("You: braids, bangs, sage green scarf, Delta house party hallway. Me: asked if you were lost","너: 땋은 머리, 일자 앞머리, 세이지 그린 목도리, 델타 하우스 파티 복도. 나: 길 잃었냐고 물어본 사람",
+"you said \"no. i'm observing.\" then you typed something about me into a Palm Pilot and smiled. what did you WRITE","네가 \"아니. 관찰 중이야.\" 하더니 팜 파일럿에 나에 대해 뭘 적고 웃었잖아. 뭐라고 적었어",
+[C("that's Qiagen from chem. she's taking notes on all of us. we are the experiment","그거 화학과 퀴아젠임. 우리 전부 기록 중임. 우리가 실험 대상임"),
+ C("hold up. a frat party full of alphas, half of them about to rut, and she smells like NOTHING. NOTHING. how","잠깐. 반은 러트 직전인 알파들로 꽉 찬 프랫 파티에서 걔한테서 아무 냄새도 안 났다고. 아무것도. 어떻게",
+   [C("she's an omega. a dominant one. someone in her lab said she's on something you can't buy at a pharmacy","오메가임. 우성. 걔 실험실 사람이 그러는데 약국에서 못 사는 걸 먹는대"),
+    C("ok that's not a rumor that's a lawsuit. delete this","야 그건 소문이 아니라 고소감이야. 지워")]),
+ C("she told me \"your pupils are dilated\" and walked away. never been more scared or more into it [:eek:]","나한테 \"동공 풀렸네\" 하고 가 버림. 살면서 이렇게 무섭고 설렌 적 없음 [:eek:]")],true),
+
+P("You: tiny, freckles, yelling at the ramen line. Me: the tall one who held the door","너: 쪼끄맣고 주근깨, 라면 줄에서 소리 지름. 나: 문 잡아 준 키 큰 사람",
+"you looked up at me and said \"what are YOU looking at.\" i didn't have an answer. i still don't","네가 나를 올려다보고 \"뭘 봐요\" 했잖아. 대답 못 했어. 지금도 못 하겠어",
+[C("dude that's Ovetion from the Chronicle. good luck lmao","야 그거 크로니클 오베이션임. 행운을 빈다ㅋㅋ"),
+ C("wait is this the cherry bomb guy?? the tall twin??","잠깐 이거 체리 밤 그 남자임?? 키 큰 쌍둥이??"),
+ C("everyone on campus knows who this is about except the one person it's about XD","이게 누구 얘긴지 캠퍼스 전체가 아는데 당사자만 모름 XD")],true),
+P("You: blonde, library 3rd floor, reading something in German. Me: dropped my whole pencil case","너: 금발, 도서관 3층, 독일어 책 읽음. 나: 필통 통째로 쏟은 사람",
+"you picked up every single pencil and handed them back without saying a word. i said thank you three times","연필을 하나도 빠짐없이 주워서 말없이 건네줬지. 나 고맙다고 세 번 말함",
+[C("he does that. he's nice. he just doesn't TALK","원래 그럼. 착함. 말을 안 할 뿐"),
+ C("…he likes the window seat. don't take it ._.","…그 사람 창가 자리 좋아해. 뺏지 마 ._.")]),
+P("You: VERY tall, track jacket, squinting at the bus schedule. Me: told you the bus number","너: 엄청 큼, 트랙 재킷, 버스 시간표를 찡그리고 봄. 나: 버스 번호 알려 준 사람",
+"you said thanks… to the guy standing next to me","너 고맙다고 했는데… 내 옆에 서 있던 남자한테",
+[C("LMAO that's FT's Gretsch. she can't see past 5 feet","ㅋㅋㅋ FT 그레치임. 1미터 반 밖은 안 보임"),
+ C("she carried my bike to the repair shop once. on her SHOULDER. sweetest person alive","그 언니가 내 자전거 수리점까지 들어다 준 적 있음. 어깨에 메고. 세상 제일 착함")]),
+P("You: black beanie, sketching at the 24hr diner at 3am. Me: your waitress","너: 검은 비니, 새벽 3시 24시간 식당에서 스케치. 나: 서빙하던 사람",
+"black coffee, no sugar, 30% tip every time. you never look up. who ARE you","블랙커피 설탕 없이, 팁은 매번 30%. 고개를 한 번도 안 듦. 정체가 뭐야",
+[C("that's FT's Stainway. he's not gonna answer this. he's not gonna answer ANYTHING","FT 스테인웨이임. 답 안 할 거임. 아무것도 답 안 함"),
+ C("30% at a diner?? marry him","식당에서 팁 30%?? 결혼해")])
+],
+"Dorm Life":[
+P("same guy in the athlete dorm gym until closing on the 3rd. every month","매달 3일 선수 기숙사 체육관에 폐관까지 같은 사람 있음",
+"i work the gym desk. on the 3rd of every month Hounds #54 comes in at 8 and doesn't leave till i flip the lights at midnight. squats like he's mad at the floor. other nights he's out by 9","체육관 데스크 알바함. 매달 3일이면 하운즈 54번이 8시에 와서 자정에 내가 불 끌 때까지 안 나감. 바닥한테 화난 사람처럼 스쿼트함. 다른 날은 9시면 나감",
+[C("nobody spots him. guys offered. he said \"no.\" and racked 405 alone","보조 서 주는 사람 없음. 해 주겠다는 애들 있었는데 \"됐어.\" 하고 혼자 405파운드를 랙에 걸음"),
+ C("why the 3rd tho. that's oddly specific","근데 왜 3일임. 너무 구체적인데"),
+ C("the 3rd, every month, works out alone till he can't stand, won't let anyone close. that's a cycle thing. just saying","매달 3일, 못 일어날 때까지 혼자 운동, 아무도 못 다가오게 함. 그거 주기 얘기임. 그냥 그렇다고",
+   [C("alphas don't hide ruts in a GYM","알파는 러트를 체육관에서 숨기지 않음"),
+    C("…exactly","…그러니까")])],true),
+
+P("organic synthesis lab lights on at 4am EVERY night","유기합성 실험실 새벽 4시에 매일 불 켜져 있음",
+"chem bldg 3rd floor. fume hood running, someone in goggles weighing white powder into little capsules and HUMMING. prof is in Europe. so who is that","화학관 3층. 흄 후드 돌아가고, 고글 쓴 누가 하얀 가루를 작은 캡슐에 달아 넣으면서 콧노래 부름. 교수님은 유럽 가 있음. 그럼 저건 누구임",
+[C("the sophomore researcher w/ the braids. she has her own key. nobody knows how","땋은 머리 2학년 학부연구생. 열쇠가 따로 있음. 어떻게 받았는지 아무도 모름"),
+ C("the whole floor smells like solvent but she smells like nothing. that's not normal for a dominant omega in december","층 전체가 용매 냄새인데 걔는 아무 냄새도 안 남. 12월에 우성 오메가가 그러는 거 정상 아님"),
+ C("her family's all doctors in New Haven. she probably knows exactly what she's doing (probably)","걔네 집 뉴헤이븐 의사 집안임. 자기가 뭐 하는지 정확히 알 거임 (아마도)"),
+ C("i knocked once. she opened the door, looked at me for 10 sec, said \"interesting\" and closed it","한 번 노크했었음. 문 열고 10초 동안 나 쳐다보더니 \"흥미롭네\" 하고 닫음")],true),
+
+P("3am fire alarm in Whitman Hall. AGAIN","휘트먼 홀 새벽 3시 화재경보. 또",
+"40 people in pajamas in the snow because somebody burned popcorn. during FINALS","누가 팝콘 태워서 40명이 잠옷 바람으로 눈 속에 서 있음. 기말 기간에",
+[C("FT's Ibanez came out in socks holding ONLY a sketchbook. priorities","FT 아이바네즈 양말 바람에 스케치북만 들고 나옴. 우선순위 확실함"),
+ C("the RA asked who burned the popcorn and he just stared at her until she walked away","사감이 팝콘 누가 태웠냐니까 그 사람 사감이 갈 때까지 빤히 쳐다봄")]),
+P("3rd noise warning on the SAME door","같은 방문에 소음 경고장 세 번째",
+"3rd floor, end of the hall. you know whose door","3층 복도 끝. 누구 방인지 알지",
+[C("he wasn't even loud tho he was just SANDING something at 2am","근데 시끄러운 것도 아니었음 새벽 2시에 뭘 사포질하고 있었을 뿐"),
+ C("art majors are a different species ;)","미대생은 다른 종족임 ;)")]),
+P("common room TV war last night","어젯밤 휴게실 TV 전쟁",
+"the Chronicle kid wanted the news. FT's Ibanez wanted… nothing? he just sat on the remote","크로니클 그 애는 뉴스 보고 싶어 함. FT 아이바네즈는… 아무것도? 그냥 리모컨 깔고 앉아 있음",
+[C("they didn't say a single word for 45 min. just STARED. i've never been so scared","45분 동안 한마디도 안 함. 그냥 노려봄. 살면서 그렇게 무서운 적 없음"),
+ C("the redhead lost. he left mumbling something about \"journalistic integrity\" [:lol:]","빨간 머리가 짐. \"언론의 정신이\" 어쩌고 중얼거리면서 나감 [:lol:]")],true)
+],
+"Rants":[
+P("to the stats guy who \"reserved\" library carrel 4C with a leather binder for ALL of finals","도서관 4C 열람석을 가죽 바인더로 기말 내내 \"맡아 둔\" 통계과 그분께",
+"you are not there. your BINDER is there. i moved it 2 inches and came back to a note in fountain pen: \"Moved 2 inches. Don't.\" HOW DID YOU KNOW","본인은 없음. 바인더만 있음. 5센티 옮겼다 왔더니 만년필로 쪽지 남겨 둠: \"5센티 옮김. 하지 마.\" 어떻게 앎",
+[C("that's Abbott. stats valedictorian, 6'4, silver glasses. he wipes the desk w/ alcohol pads before he sits. EVERY time","에벗임. 통계과 수석, 192, 은테 안경. 앉기 전에 알코올 솜으로 책상 닦음. 매번"),
+ C("i left a coffee there for 1 min. note: \"Condensation. 3 rings. Unacceptable.\"","거기 커피 1분 뒀는데 쪽지 옴: \"결로. 자국 세 개. 용납 불가.\""),
+ C("he looked at me over those glasses and said \"you breathe loudly.\" i'm still thinking about it. not in a good way. ok maybe a little","그 안경 너머로 나 보더니 \"숨소리가 크네.\" 이럼. 아직도 생각남. 좋은 의미 아님. 아니 쪼끔은 좋은 의미",
+   [C("stop","그만")]),
+ C("he wrecked the curve in every stats class since freshman year. this is his kingdom. we just live in it -_-","1학년 때부터 통계 수업 커브 다 박살 냄. 여긴 그 사람 왕국임. 우린 얹혀사는 거임 -_-")],true),
+P("heard the CS freshman genius has a \"reputation\" from high school ;)","컴공 신입 천재가 고등학교 때 \"소문\"이 좀 있었다며 ;)",
+"looks like that, never talks to anyone, hides his scent?? come on. you know what that means","얼굴 저런데 아무랑도 말 안 하고 냄새까지 숨기고?? 에이. 무슨 뜻인지 알잖아",
+[C("source: trust me bro","출처: 그냥 믿어"),
+ C("my cousin went to his high school in Georgia. the rumor came from ONE alpha he went on like two dates with. guy got dumped and started talking","내 사촌이 걔 조지아 고등학교 나옴. 소문 출처가 데이트 두 번 정도 한 알파 한 명임. 차이고 나서 떠들고 다닌 거",
+   [C("so the whole \"reputation\" is one bitter ex. cool cool cool","그러니까 그 \"소문\" 전부가 찌질한 전 애인 하나라고. 아 그렇구나"),
+    C("bet that's why the patch. alphas have been weird to him since","그래서 패치 붙이는 듯. 그 뒤로 알파들이 이상하게 굴었을 거임")]),
+ C("he flinched when the lab printer beeped. that's not a \"reputation\" guy. that's a \"never held hands\" guy","전산실 프린터 삐 소리에 움찔함. 그건 \"소문\" 있는 애가 아님. \"손도 안 잡아 본\" 애임"),
+ C("ADMIN note: rule 2. last warning.","관리자: 규칙 2번. 마지막 경고.")]),
+
+P("my editor rejected my column AGAIN","편집장이 내 칼럼 또 반려함",
+"\"too much opinion.\" IT'S A COLUMN. THAT'S THE WHOLE POINT. i'm so done. (i'm not done. i'm rewriting it tonight)","\"의견이 너무 많다\"래. 칼럼이잖아. 그게 칼럼이라고. 진짜 끝이야. (안 끝남. 오늘 밤에 다시 씀)",
+[C("hi Ovetion","안녕 오베이션"),
+ C("lol the caps lock gave it away","ㅋㅋ 캡스락에서 들킴"),
+ C("i read all of them. the vending machine one was really good","나 그거 다 읽었어. 자판기 칼럼 진짜 좋았어",
+   [C("…who is this","…누구세요")])],true),
+P("stats final was a CRIME","통계 기말은 범죄였음",
+"question 7 was not in the textbook. it was not in the lecture. it was not in this DIMENSION","7번은 교과서에도 없었음. 수업에도 없었음. 이 차원에도 없었음",
+[C("…just don't go next time. it's easier","…다음엔 그냥 가지 마. 그게 편해"),
+ C("^ worst advice ever. also probably SSU's guitar girl","^ 최악의 조언. 그리고 아마 SSU 기타 언니")]),
+P("parking ticket #4 this semester","이번 학기 주차 딱지 4장째",
+"$25 each. that's 100 bucks. that's like 4 CDs. campus police i KNOW you can hear me","한 장에 25달러. 100달러임. CD 4장 값임. 캠퍼스 경찰 다 듣고 있는 거 알아")
+],
+"Ride Board":[
+P("NEED RIDE → Detroit area, 12/19 or 12/20","카풀 구함 → 디트로이트 쪽, 12/19나 12/20",
+"will pay gas + bring snacks + won't sing along to the radio (promise)","기름값 냄 + 간식 챙김 + 라디오 따라 안 부름 (약속)",
+[C("ask FT's Stainway, he's from there","FT 스테인웨이한테 물어봐, 거기 출신임",
+   [C("ask him YOURSELF","네가 물어봐")])]),
+P("NEED RIDE → Vermont, 12/19","카풀 구함 → 버몬트, 12/19",
+"two people. one is VERY tall, he'll need the whole back seat sorry. we'll bring maple candy ♥︎","두 명이에요. 한 명이 엄청 커서 뒷좌석 다 차지해요 죄송해요. 메이플 사탕 가져갈게요 ♥︎",
+[C("lol the cherry bomb twins","ㅋㅋ 체리 밤 쌍둥이네"),
+ C("the short one fell asleep at the bus stop yesterday so maybe also bring a blanket","작은 쪽이 어제 버스 정류장에서 잠들었으니까 담요도 챙겨")],true),
+P("splitting a rental → Pacific Northwest","렌터카 나눠 탈 사람 → 태평양 북서부",
+"flights are $$$. anyone going toward Portland / Seattle?","비행기 너무 비쌈. 포틀랜드나 시애틀 쪽 가는 사람?",
+[C("FT's Gretsch AND Ibanez are both from out there and they're not even going together lmao","FT 그레치랑 아이바네즈 둘 다 그쪽 출신인데 같이 가지도 않음ㅋㅋ"),
+ C("Gretsch can't drive at night anyway, her eyes","그레치는 어차피 밤 운전 못 함, 눈 때문에")]),
+P("staying on campus over break. anyone else??","방학 때 학교에 남는 사람??",
+"dorm's gonna be a ghost town. potluck on christmas eve?","기숙사 텅 빌 듯. 크리스마스이브에 각자 음식 가져와서 먹을래?",
+[C("FT's Burmester is staying i think. the library's gonna be SO quiet","FT 버메스터 남는다던데. 도서관 엄청 조용하겠다"),
+ C("i'll bring the microwave ramen. it's tradition","전자레인지 라면 가져갈게. 전통임")])
+],
+"Poll":[
+{poll:true,t:"POLL: has anyone EVER heard Hounds #54 say more than 3 words in a row",tk:"투표: 하운즈 54번이 세 단어 넘게 이어서 말하는 거 들어 본 사람",votes:233,
+ opts:[["never. he's the bulldozer. bulldozers don't talk","없음. 불도저잖아. 불도저는 말 안 함",44],["once, on the field (it was a swear)","한 번, 경기장에서 (욕이었음)",29],["he talks to the coach. in grunts","감독님이랑은 말함. 끙 소리로",18],["yes and it changed my life","있음 그리고 인생 바뀜",9]],
+ c:[C("no seats so i sat at his table. he slid half a tray at me and said \"eat half. …leave any and you're in trouble.\" i voted yes","자리가 없어서 걔 테이블에 앉았는데 식판 반을 밀어 주면서 \"반 먹어. …남기면 혼나.\" 함. 나 '있음' 찍음"),
+    C("the 9% are lying or in love","9%는 거짓말 중이거나 사랑에 빠진 거임")],n:true},
+
+{poll:true,t:"POLL: the guy in carrel 4C writes in that leather binder for HOURS. what is it",tk:"투표: 4C 그 사람 가죽 바인더에 몇 시간씩 뭐 쓰는 거임",votes:296,
+ opts:[["his schedule, down to the minute","분 단위 일정표",38],["a list of people who breathed too loud","숨소리 큰 사람 명단",27],["our grades before the prof posts them","교수님보다 먼저 매긴 우리 성적",19],["a diary (lol imagine)","일기장 (ㅋㅋ 상상해 봐)",16]],
+ c:[C("i saw a page. \"Dec 21 — Center, 10:00.\" underlined twice. that's it. that's the whole page","한 페이지 봤음. \"12/21 — 센터, 10:00.\" 밑줄 두 번. 그게 다임. 페이지에 그것만 있음"),
+    C("\"diary\" 16% is the funniest thing on this board. he'd rather die","\"일기장\" 16%가 이 게시판에서 제일 웃김. 그 사람 차라리 죽음을 택함")],n:true},
+
+{poll:true,t:"POLL: which FT member would you want as your finals study buddy?",tk:"투표: 기말 공부 짝으로 원하는 FT 멤버는?",votes:412,
+ opts:[["Burmester (those NOTES)","버메스터 (그 노트)",34],["Stainway (awake at 5am anyway)","스테인웨이 (어차피 새벽 5시에 깨어 있음)",27],["Gretsch (would carry your books)","그레치 (책 들어 줄 듯)",16],["Ovetion (would interview you instead)","오베이션 (공부 대신 인터뷰할 듯)",14],["Ibanez (would not speak. at all)","아이바네즈 (말 안 함. 아예)",9]],
+ c:[C("ibanez 9% LMAO he'd be so silent you'd actually focus tho","아이바네즈 9%ㅋㅋ 근데 말이 없어서 오히려 집중될 듯"),
+    C("Ovetion voted for himself like 40 times i bet","오베이션 자기한테 40번은 투표했을 듯")]},
+{poll:true,t:"POLL: who survives a zombie outbreak on campus?",tk:"투표: 캠퍼스에 좀비 사태 나면 살아남을 사람은?",votes:538,
+ opts:[["FT's Gretsch","FT 그레치",41],["FT's Stainway","FT 스테인웨이",30],["SSU's Fender","SSU 펜더",12],["Cherry Bomb's tall twin","체리 밤 키 큰 쌍둥이",10],["the Chronicle kid","크로니클 그 애",7]],
+ c:[C("the Chronicle kid would try to interview the zombies","크로니클 그 애는 좀비 인터뷰하려다 물림"),
+    C("Gretsch would throw them. like actually THROW them","그레치는 좀비를 던질 듯. 진짜로 던짐")],n:true}
+],
+"Lost &amp; Found":[
+P("FOUND: unopened box of masking patches (apricot), computer lab 2, under desk 07","습득: 뜯지 않은 마스킹 패치 한 상자(살구색), 전산실 2, 7번 책상 밑",
+"pharmacy brand, the old kind. left it with the lab supervisor. whoever's it is, those are like $30 a box so you'll want it back","약국 제품, 구형. 전산실 관리자한테 맡겼음. 주인이 누구든 한 상자에 30달러쯤 하니까 찾아가",
+[C("desk 07 is the night shift desk. we all know who sits there","7번 책상 야간 근무 자리임. 거기 누가 앉는지 다 앎"),
+ C("$30 a box on a lab job paycheck?? that's half a week of night shifts. someone return it NOW","30달러를 전산실 알바비로?? 야간 근무 반 주 치임. 당장 돌려줘"),
+ C("he picked it up. said \"…thank you\" to the supervisor so quietly she made him say it again lol","찾아감. 관리자한테 \"…고맙습니다\"를 너무 작게 해서 다시 말하게 함ㅋ")],true),
+
+P("FOUND: one (1) black beanie, practice room B","습득: 검은 비니 한 개, 합주실 B",
+"it's HUGE. like, giant's head huge","엄청 큼. 거인 머리 사이즈임",
+[C("lol u know whose that is","ㅋㅋ 누구 건지 알잖아"),
+ C("return it at your own risk. RIP","돌려주는 건 각자 책임. 명복을 빔")]),
+P("FOUND: thick glasses near the throwing field","습득: 투척장 근처 두꺼운 안경",
+"pls come get them. honestly how are you even reading this","가지러 오세요. 근데 솔직히 이 글은 어떻게 읽고 있는 거임",
+[C("someone tell FT's Gretsch. in person. loudly","누가 FT 그레치한테 말 좀 해. 직접. 크게"),
+ C("the Chronicle kid already ran them over to her. like literally ran","크로니클 그 애가 벌써 갖다줬음. 진짜로 뛰어서")],true),
+P("FOUND: fancy fountain pen, library 3rd floor window seat","습득: 고급 만년필, 도서관 3층 창가 자리",
+"black, gold tip, looks expensive. i'm scared to even hold it","검은색에 금색 펜촉, 비싸 보임. 들고 있기도 무서움",
+[C("window seat 3rd floor?? that's the siren's. the handwriting guy","3층 창가?? 세이렌 거임. 그 글씨 잘 쓰는 사람")]),
+P("LOST: silver zippo w/ texas plate keychain","분실: 은색 지포 라이터, 텍사스 번호판 열쇠고리 달림",
+"if found leave it behind the lantern room back door. don't ask","찾으면 랜턴 룸 뒷문에 두고 가. 묻지 마",
+[C("SSU's smoker girl right?? she's lowkey scary-cool","SSU 담배 피우는 그 언니 맞지?? 은근 무섭게 멋있음")])
+],
+"Buy/Sell":[
+P("WTB: suppressants that DON'T make me throw up. heard someone in the chem bldg can help??","삽니다: 토 안 나오는 억제제. 화학관에 누가 도와준다던데??",
+"the campus center ones wreck me for 3 days every month. i'll pay. i'll do your lab reports. anything","캠퍼스 센터 약은 매달 사흘씩 사람을 망가뜨림. 돈 낼게. 실험 보고서 써 줄게. 뭐든",
+[C("you mean the organic lab girl w/ the braids. you didn't hear it from me","땋은 머리 유기합성 실험실 걔 말하는 거지. 나한테 들은 거 아님"),
+ C("she doesn't SELL. she trades. for data. she asked me 20 questions about my last heat and wrote it all in her Palm","걔는 안 팜. 거래함. 데이터랑. 내 지난 히트에 대해 질문 20개 하고 전부 팜에 적음",
+   [C("…did it work tho","…근데 효과 있었음?"),
+    C("first heat in 2 years where i didn't miss class. so. yeah","2년 만에 처음으로 수업 안 빠진 히트였음. 그러니까. 응")]),
+ C("isn't that like. super illegal","그거 완전 불법 아님?"),
+ C("she makes her own. that's why she never smells like anything. now you know","자기 거 직접 만들어 먹음. 그래서 걔한테서 아무 냄새도 안 나는 거임. 이제 알았지")],true),
+
+P("WTB: FT's Hours Before Tomorrow CD, mine is scratched to death","삽니다: FT Hours Before Tomorrow CD, 내 거 긁혀서 죽음",
+"played it too much. that's on me","너무 많이 들었음. 내 잘못임",
+[C("same. on my third copy","ㅇㅇ 나 세 번째 장"),
+ C("just download it off Kazaa lol","그냥 카자에서 받아ㅋ",
+   [C("how DARE you. buy the CD","감히. CD 사라")])]),
+P("SELLING: drafting lamp, $5","팝니다: 제도용 스탠드, 5달러",
+"bought it from FT's Stainway last year for $5. selling it for $5. it's the best thing i own. i'm only selling bc i'm graduating T_T","작년에 FT 스테인웨이한테 5달러에 샀음. 5달러에 팖. 내가 가진 것 중 최고임. 졸업해서 파는 거임 T_T",
+[C("a STAINWAY lamp?? i'll give you 20","스테인웨이 스탠드?? 20달러 줄게"),
+ C("it's a lamp you guys","얘들아 그거 그냥 스탠드야")],true),
+P("SELLING: mini fridge, works great, slight smell","팝니다: 미니 냉장고, 잘 됨, 냄새 약간",
+"$30. the smell is from a cheese incident. it's fine. it's mostly fine","30달러. 냄새는 치즈 사건 때문임. 괜찮음. 대충 괜찮음"),
+P("SERVICE: walkman/discman broken?","서비스: 워크맨·디스크맨 고장 났어?",
+"SSU's tech girl fixed my discman for a box of strawberry Pocky. not even joking","SSU 기계 잘 고치는 언니가 딸기 포키 한 상자 받고 내 디스크맨 고쳐 줌. 농담 아님",
+[C("wait you can just PAY her in Pocky?? fo real??","잠깐 포키로 수리비 내도 됨?? 진짜로??"),
+ C("she said \"…it was a funny noise\" and fixed it in 2 min","\"…웃긴 소리 났어\" 하더니 2분 만에 고침")])
+]
+};
+
+const smileMap={":lol:": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAnElEQVR4Xq2T0Q2AMAhExRi30J86iYM7if64CCZUKNgzqYn3SfPg5JA6LAZletaeBYH4qFFKVjPGw4ygalpuIlx/Pxooj9MWGDdVXYlDhXO7lB9pXItHrRXbwX+TXWQ/TP6qQQFkC8kv1WCJiFG87hspJmuwLIqo2+cZTlzOs8pfW8WogLxdzTrYfruuN+m2qXVh/sJ+u22vpr/qAl98LEbKzkWhAAAAAElFTkSuQmCC", ":eek:": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAkUlEQVR4XpVSWw7AIAgby26y+x/Js7DAQCtgok32saa1vOiqwQVNkYuEmrhlK72dS4+oJ37cMmcaxWPv/Yk8qiUaAQUvQrpTH2BCVLyYpbwOTEEgb3r2shUnqdhzOeHV5B1T8tTjWM3y4dIsRpxD/HfIwAhTdmB6KpMldadsPLVpZSt4qm4niI5uuzxyvF9A0n4dmzmODDsefgAAAABJRU5ErkJggg==", ":rolleyes:": "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAA8AAAAPCAYAAAA71pVKAAAAhUlEQVR4Xq1TWw7AIAiTZTfZ/Y+0s2CYwnguezXxw8ZaiggtByY0eM4Thwj3KIVNONFoMWai4DYuMaYkJFdZtOfl+blvS7j6AUhsykXMekWHTn7Gw+AMEJo6Qib8qqusGlbxnzO/BgeUpqlhCODy+a1N5mq6KnBmuHLU0BP222ybV7vzqzphrDfuO9i2dwAAAABJRU5ErkJggg=="};
+function fx(s){return s.replace(/\[(:\w+:)\]/g,(m,k)=>smileMap[k]?`<img class="smile" src="${smileMap[k]}" alt="${k}" title="${k}">`:m);}
+function cm(c,lvl){let h=`<div class="c ${lvl?'r':''}"><span class="who">ㄴ Anonymous:</span> ${fx(c.t)}<span class="ko">${fx(c.k)}</span></div>`;
+ c.r.forEach(x=>h+=cm(x,1));return h;}
+function post(p,cls){
+ if(p.poll) return pollHTML(p);
+ return `<table class="post ${cls||''}"><tr><th>${fx(p.t)}${p.n?'<span class="new">NEW!</span>':''}<span class="ko">${fx(p.tk)}</span><span class="meta">Posted by ${cls==='sticky'?'ADMIN':'Anonymous'}</span></th></tr>
+ <tr><td class="body"><div class="txt">${fx(p.b)}</div><span class="ko">${fx(p.bk)}</span></td></tr>
+ ${p.c.length?`<tr><td class="cmts">${p.c.map(x=>cm(x,0)).join('')}</td></tr>`:''}</table>`;}
+
+// ---- poll voting (base counts + this visitor's vote; shared totals need a server, see notes)
+function pid(p){return 'cl_poll_'+p.t.replace(/\W/g,'').slice(0,40);}
+function store(k,v){try{if(v===undefined)return localStorage.getItem(k);localStorage.setItem(k,v);}catch(e){return null;}}
+const sessionVotes={};
+function myVote(p){const k=pid(p);let v=null;if(k in sessionVotes)v=sessionVotes[k];return v==null?null:+v;}
+function counts(p){const base=p.opts.map(o=>Math.round(o[2]*p.votes/100));const m=myVote(p);if(m!=null)base[m]++;return base;}
+function pollHTML(p){
+ const m=myVote(p), show=m!=null||p._peek;
+ let inner;
+ if(show){const c=counts(p),tot=c.reduce((a,b)=>a+b,0);
+  inner=p.opts.map((o,i)=>{const pc=Math.round(c[i]*100/tot);return `<tr><td width="45%">${o[0]}${m===i?' <b>&lt;-- your vote</b>':''}<span class="ko">${o[1]}</span></td><td><div class="bar" style="width:${pc*2.2}px"></div></td><td width="70"><b>${pc}%</b> <span style="font-size:10px">(${c[i]})</span></td></tr>`}).join('');
+  inner=`<table class="poll">${inner}</table>`+(m!=null?`<div style="margin-top:6px">Thanks for voting! ^_^<span class="ko">투표 감사합니다! ^_^</span></div>`:`<div style="margin-top:6px"><a href="#" onclick="peek('${pid(p)}',false);return false">&laquo; back to vote</a><span class="ko">투표하러 돌아가기</span></div>`);
+ }else{
+  inner=`<table class="poll">`+p.opts.map((o,i)=>`<tr><td><label><input type="radio" name="${pid(p)}" value="${i}"> ${o[0]}</label><span class="ko" style="margin-left:22px">${o[1]}</span></td></tr>`).join('')+`</table>
+  <div style="margin-top:6px"><button class="votebtn" onclick="vote('${pid(p)}')">Vote!</button> &nbsp;<a href="#" onclick="peek('${pid(p)}',true);return false">View Results</a><span class="ko">투표하기 / 결과 보기</span></div>`;
+ }
+ const tot=counts(p).reduce((a,b)=>a+b,0);
+ return `<table class="post"><tr><th>${p.t}${p.n?'<span class="new">NEW!</span>':''}<span class="meta">Total votes: ${tot}</span><span class="ko">${p.tk}</span></th></tr><tr><td class="body">${inner}</td></tr>${p.c.length?`<tr><td class="cmts">${p.c.map(x=>cm(x,0)).join('')}</td></tr>`:''}</table>`;
+}
+function findPoll(k){return cats["Poll"].find(p=>p.poll&&pid(p)===k);}
+function vote(k){const r=document.querySelector(`input[name="${k}"]:checked`);if(!r){alertBox('Pick one first! -_-');return;}
+ sessionVotes[k]=+r.value;store(k,r.value);render();}
+function peek(k,on){findPoll(k)._peek=on;render();}
+function alertBox(msg){let d=document.getElementById('xpalert');d.querySelector('.msg').textContent=msg;d.style.display='block';}
+let DAYO=null;function day(){return DAYO==null?new Date().getDay():DAYO;}
+let cur="HOT";
+function go(i){cur=Object.keys(cats)[i];render();}
+function render(){
+ const names=Object.keys(cats);
+ document.getElementById('nav').innerHTML=names.map((n,i)=>`<button class="${n===cur?'on':''}" onclick="go(${i})">${n.replace(/ &amp; /,' &amp;<br>').replace(/ (?!&)/g,'<br>')}</button>`).join('');
+ let h=`<div class="catname">${cur}</div>`+post(sticky,'sticky');
+ cats[cur].forEach(p=>{h+= p==="DAILY"? post(daily[day()],'daily') : post(p);});
+ document.getElementById('content').innerHTML=h;
+}
+
+render();
+
+function __flash(sel,text){const els=[...document.querySelectorAll(sel)].filter(e=>e.textContent.indexOf(text)>-1);const el=els[0];if(!el)return;
+ el.style.scrollMarginTop='70px';el.scrollIntoView({block:'start'});const o=el.style.outline;el.style.outline='1px solid #ffcc00';el.style.outlineOffset='1px';setTimeout(()=>{el.style.outline=o;},2200);}
+function __readHash(){const m=location.hash.match(/deep=([^&]+)/);if(m&&window.openDeep){try{openDeep(JSON.parse(decodeURIComponent(m[1])));}catch(e){}}}
+window.openDeep=function(d){if(d.day!=null){DAYO=+d.day;}
+ if(d.view){cur=Object.keys(cats).find(k=>k.replace('&amp;','&')===d.view)||cur;}render();if(d.find)setTimeout(()=>__flash('table.post',d.find),30);};
+__readHash();
+
+openDeep({view:"Sightings",find:"has he said ONE word"});
+</script>
+<div id="xpalert" class="bevel" style="display:none;position:fixed;left:50%;top:40%;transform:translate(-50%,-50%);background:#c0c0c0;width:260px;z-index:9">
+ <div style="background:linear-gradient(90deg,#000080,#2a3fd6 45%,#8fb4f0);color:#fff;font-weight:bold;padding:3px 5px">Campus Line</div>
+ <div class="msg" style="padding:14px 10px;text-align:center"></div>
+ <div style="text-align:center;padding-bottom:10px"><button class="votebtn" onclick="this.closest('#xpalert').style.display='none'">OK</button></div>
+</div>
+</body>
+</html>

@@ -134,9 +134,9 @@ const MERCH=[
 ];
 const LOST=[["a very large black beanie","엄청 큰 검은 비니"],["one drumstick, snapped in half","반으로 부러진 드럼 스틱 하나"],["a guitar pick with teeth marks","잇자국 난 기타 피크"],["a silver cross hairpin","은색 십자가 머리핀"],["a library copy of Sophocles (OVERDUE)","도서관 소포클레스 책 (연체)"],["a hand-knit scarf, uneven","삐뚤빼뚤 손뜨개 목도리"]];
 let mailed=false;try{mailed=!!localStorage.getItem('lr_mail');}catch(e){}
-function joinMail(){const v=(document.getElementById('ml')||{}).value||'';if(!v.trim())return;mailed=true;try{localStorage.setItem('lr_mail','1');}catch(e){}drawSide();}
+function joinMail(){const v=(document.getElementById('ml')||{}).value||'';if(!v.trim()){const x=document.getElementById('mlerr');if(x)x.innerHTML='type your email first!<span class="ko">이메일을 먼저 써 주세요!</span>';return;}mailed=true;try{localStorage.setItem('lr_mail','1');}catch(e){}drawSide();}
 function drawSide(){const el=document.getElementById('mailbox');if(!el)return;
- el.innerHTML=mailed?'you\'re on the list! see you on the 9th.<span class="ko">메일링 리스트에 등록됐어요!</span>':'<input id="ml" placeholder="your@email.com" style="width:100%;box-sizing:border-box;font-family:Courier New,monospace;font-size:11px;border:2px inset #888;margin-bottom:4px"><button class="btn" onclick="joinMail()" style="width:100%">join</button><span class="ko">공연 소식 메일로 받기</span>';}
+ el.innerHTML=mailed?'you\'re on the list! see you on the 9th.<span class="ko">메일링 리스트에 등록됐어요!</span>':'<input id="ml" placeholder="your@email.com" style="width:100%;box-sizing:border-box;font-family:Courier New,monospace;font-size:11px;border:2px inset #888;margin-bottom:4px"><button class="btn" onclick="joinMail()" style="width:100%">join</button><span class="ko">공연 소식 메일로 받기</span><div id="mlerr" class="meta"></div>';}
 function cal(){const days=31,start=4,shows={9:'ft',17:'ssu',23:'cbr'};let h='<table class="mcal"><tr>'+['S','M','T','W','T','F','S'].map(d=>`<th>${d}</th>`).join('')+'</tr><tr>';
  for(let i=0;i<start;i++)h+='<td></td>';
  for(let d=1;d<=days;d++){const k=shows[d];h+=k?`<td class="hs" onclick="openP('${k}')">${d}</td>`:`<td>${d}</td>`;if((start+d)%7===0&&d<days)h+='</tr><tr>';}
@@ -144,6 +144,11 @@ function cal(){const days=31,start=4,shows={9:'ft',17:'ssu',23:'cbr'};let h='<ta
 
 let cur="shows", userGB=[];
 try{userGB=JSON.parse(localStorage.getItem('lr_gb')||'[]');}catch(e){}
+/* shared guestbook (Cloudflare KV via /api/c); falls back to this browser only if the API can't be reached */
+const API='/api/c';let gbShared=false,posting=false;
+function softDraw(){const a=document.activeElement;if(a&&/^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)){setTimeout(softDraw,1500);return;}draw();}
+fetch(API+'?k=lr_gb',{cache:'no-store'}).then(r=>r.ok?r.json():Promise.reject()).then(j=>{userGB=j.lr_gb||[];gbShared=true;softDraw();}).catch(()=>{});
+function gbErr(en,ko){const x=document.getElementById('gberr');if(x)x.innerHTML=en+'<span class="ko">'+ko+'</span>';}
 function nav(){const t=[["shows","Shows","공연"],["past","Past Shows","지난 공연"],["merch","Merch","굿즈"],["guestbook","Guestbook","방명록"],["info","Info","안내"]];
  document.getElementById('nav').innerHTML=t.map(x=>`<button class="${x[0]===cur?'on':''}" onclick="cur='${x[0]}';draw()">${x[1]}</button>`).join('');}
 function draw(){nav();document.querySelectorAll('.sidebox').forEach(x=>x.style.display=cur==='shows'?'':'none');let h='';
@@ -157,7 +162,7 @@ function draw(){nav();document.querySelectorAll('.sidebox').forEach(x=>x.style.d
  else if(cur==="merch"){h=`<h2>merch table</h2><span class="ko">굿즈 테이블 · 공연 날 현장 판매, 현금만</span><table class="inf">`+MERCH.map((m,i)=>`<tr><td style="width:120px;vertical-align:top">${m[1]}${MIMG[i]?`<img src="${MIMG[i]}" style="display:block;width:110px;height:110px;border:1px solid #0000ff;margin-top:4px">`:''}</td><td><b>${m[0]}</b><span class="ko">${m[2]}</span><div style="margin-top:3px">${m[3]}</div><span class="ko">${m[4]}</span></td></tr>`).join('')+`</table><p style="margin-top:8px;font-family:Courier New,monospace;font-size:11px">* step stool now available at the merch table. (you know who you are.)<span class="ko">* 굿즈 테이블에 발판 생겼어요. (누군지 본인은 알 거예요.)</span></p>`;}
  else if(cur==="guestbook"){const all=userGB.concat(GB);
   h=`<h2>guestbook</h2><span class="ko">방명록 · ${all.length}개의 글</span>
-  <div class="gb-form">Name<input id="gn" placeholder="your name / screen name">Message<textarea id="gm"></textarea><button class="btn" onclick="sign()">Sign Guestbook</button><span class="ko">방명록 남기기</span></div>`+
+  <div class="gb-form">Name<input id="gn" maxlength="40" placeholder="your name / screen name">Message<textarea id="gm" maxlength="1000"></textarea><button class="btn" onclick="sign()">Sign Guestbook</button><span class="ko">방명록 남기기</span><div id="gberr" class="meta"></div></div>`+
   all.map(e=>`<div class="entry ${e[4]?'staff':''}"><div class="who"><b>${e[0]}</b> &middot; ${e[1]}</div><div class="msg">${e[2]}${e[3]?`<span class="ko">${e[3]}</span>`:''}</div></div>`).join('');}
  else{h=`<h2>info</h2><div class="about"><p>The Lantern Room is a 200-capacity all-ages room off Main St., in the basement under the old print shop. Student bands every Friday. Bring earplugs. Bring friends.<span class="ko">더 랜턴 룸은 메인가 옛 인쇄소 지하에 있는 200석 규모 전 연령 공연장이에요. 매주 금요일 학생 밴드 공연. 귀마개 챙기세요. 친구도 챙기세요.</span></p></div>
   <table class="inf"><tr><td>Address</td><td>412 Main St. (basement), Havenwood<span class="ko">헤이븐우드 메인가 412번지 지하</span></td></tr>
@@ -168,10 +173,19 @@ function draw(){nav();document.querySelectorAll('.sidebox').forEach(x=>x.style.d
  document.getElementById('body').innerHTML=h;}
 function openP(k){const src=POSTER[k];document.getElementById('mbox').innerHTML=(src?`<img src="${src}">`:`<img src="posters/seeds-poster.png" onerror="this.outerHTML='<div class=&quot;ph&quot;>SEEDS poster<br>posters/seeds-poster.png</div>'">`)+`<br><a onclick="closeP()">[ close ]</a>`;document.getElementById('modal').classList.add('on');}
 function closeP(){document.getElementById('modal').classList.remove('on');}
-function sign(){const n=document.getElementById('gn').value.trim()||'anonymous',m=document.getElementById('gm').value.trim();if(!m)return;
- const d=new Date(),mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
- userGB.unshift([n.replace(/</g,'&lt;'),mo+" "+String(d.getDate()).padStart(2,'0')+" 2003",m.replace(/</g,'&lt;'),""]);
- try{localStorage.setItem('lr_gb',JSON.stringify(userGB));}catch(e){} draw();}
+function sign(){const n=document.getElementById('gn').value.trim()||'anonymous',m=document.getElementById('gm').value.trim();if(!m){gbErr("write something first!","내용을 먼저 써 주세요!");return;}
+ const d=new Date(),mo=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()],ds=mo+" "+String(d.getDate()).padStart(2,'0')+" 2003";
+ const local=()=>{if(gbShared)return gbErr("couldn't sign right now. try again later.","지금은 남길 수 없어요. 잠시 후 다시 시도해 주세요.");
+  userGB.unshift([n.replace(/</g,'&lt;'),ds,m.replace(/</g,'&lt;'),""]);try{localStorage.setItem('lr_gb',JSON.stringify(userGB));}catch(e){} draw();};
+ if(posting)return;posting=true;
+ fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({k:'lr_gb',n:n,d:ds,t:m})})
+ .then(r=>r.json().catch(()=>({})).then(j=>({r,j})))
+ .then(({r,j})=>{posting=false;if(r.ok&&j.ok){userGB=j.list;gbShared=true;draw();}
+  else if(r.status===429)gbErr("slow down! wait a few seconds and try again.","잠깐만요! 몇 초 뒤에 다시 남겨 주세요.");
+  else if(r.status===413)gbErr("too long! keep it under 1000 characters.","너무 길어요! 1000자 안으로 줄여 주세요.");
+  else if(r.status===404||r.status===405){gbShared=false;local();}
+  else gbErr("couldn't sign right now. try again later.","지금은 남길 수 없어요. 잠시 후 다시 시도해 주세요.");})
+ .catch(()=>{posting=false;local();});}
 draw();document.getElementById("cal").innerHTML=cal();drawSide();
 
 function __flash(sel,text){const els=[...document.querySelectorAll(sel)].filter(e=>e.textContent.indexOf(text)>-1);const el=els[0];if(!el)return;
