@@ -248,15 +248,15 @@ const SITES={
 const HIST_Q=["fear tomorrow seeds release","havenwood cs freshman patch","carrel 4c abbott","organic lab suppressants","hounds 54 rawlings","hvn-cs irc logs","lantern room jan 9 tickets","havenwood campus line","ontomorrow livejournal","havenwood chronicle dining menu","aim express login","fear tomorrow bassist","thies burmester lyrics"];
 // result: [title, url, snippet_en, snippet_ko, target]  target: site key | 'err'
 const R={
- cl_v_scent:["CS freshman in the navy adidas jacket smells like NOTHING. explain - Campus Line","campusline.havenwood.edu/board/sightings","computer lab night shift, 3am, room full of alphas... there's a little peach colored sticker thing under his collarbone...","익명 게시판 글: 냄새 안 나는 컴공 신입생","campus"],
- cl_v_rumor:["heard the CS freshman genius has a \"reputation\" from high school ;) - Campus Line","campusline.havenwood.edu/board/rants","...the rumor came from ONE alpha he went on like two dates with. guy got dumped and started talking...","익명 게시판 글: 컴공 신입 고교 소문","campus"],
+ cl_v_scent:["you: navy adidas jacket, me: the idiot who stopped dead in the hallway - Campus Line","campusline.havenwood.edu/board/missed","engineering building, tuesday, 4pm... said \"…'scuse me\" with this ACCENT, then fixed it mid-word like it never happened. orange eyes...","익명 게시판 글: 복도에서 멈춘 네이비 져지","campus"],
+ cl_v_rumor:["heard the CS freshman genius has a \"reputation\" from high school ;) - Campus Line","campusline.havenwood.edu/board/hot","...the rumor came from ONE alpha he went on like two dates with. guy got dumped and started talking...","익명 게시판 글: 컴공 신입 고교 소문","campus"],
  cl_v_patch:["FOUND: unopened box of masking patches (apricot), computer lab 2 - Campus Line","campusline.havenwood.edu/board/lostfound","pharmacy brand, the old kind... desk 07 is the night shift desk. we all know who sits there","익명 게시판 습득물: 살구색 마스킹 패치","campus"],
- cl_j_center:["stats valedictorian walks into the Secondary Gender Support Center on the 21st. EVERY month - Campus Line","campusline.havenwood.edu/board/sightings","10am sharp. doesn't look around... eucalyptus and cold mint. like 5am in winter...","익명 게시판 글: 매달 21일 지원센터","campus"],
+ cl_j_center:["stats valedictorian walks into the Secondary Gender Support Center on the 21st. EVERY month - Campus Line","campusline.havenwood.edu/board/hot","10am sharp. doesn't look around... eucalyptus and cold mint. like 5am in winter...","익명 게시판 글: 매달 21일 지원센터","campus"],
  cl_j_carrel:["to the stats guy who \"reserved\" library carrel 4C with a leather binder for ALL of finals - Campus Line","campusline.havenwood.edu/board/rants","...came back to a note in fountain pen: \"Moved 2 inches. Don't.\"","익명 게시판 글: 4C 열람석 바인더","campus"],
  cl_j_poll:["POLL: the guy in carrel 4C writes in that leather binder for HOURS. what is it - Campus Line","campusline.havenwood.edu/board/poll","his schedule, down to the minute 38% · a list of people who breathed too loud 27%...","익명 게시판 투표: 바인더에 뭘 쓰나","campus"],
- cl_c_frat:["You: braids, bangs, sage green scarf, Delta house party hallway - Campus Line","campusline.havenwood.edu/board/missed","you said \"no. i'm observing.\" then you typed something about me into a Palm Pilot...","익명 게시판 글: 델타 파티 복도","campus"],
- cl_c_lab:["organic synthesis lab lights on at 4am EVERY night - Campus Line","campusline.havenwood.edu/board/dorm","someone in goggles weighing white powder into little capsules and HUMMING...","익명 게시판 글: 새벽 4시 유기합성 실험실","campus"],
- cl_c_wtb:["WTB: suppressants that DON'T make me throw up - Campus Line","campusline.havenwood.edu/board/buysell","she doesn't SELL. she trades. for data... she makes her own.","익명 게시판 글: 토 안 나오는 억제제","campus"],
+ cl_c_frat:["chem sophomore w/ the braids read every suppressant label at the health center pharmacy - Campus Line","campusline.havenwood.edu/board/sightings","sage green scarf, Palm in one hand. picked up each box, read the back, typed something, put it down...","익명 게시판 글: 약국 억제제 라벨 20분","campus"],
+ cl_c_lab:["the braided chem girl hums while she titrates and STILL wrecks the curve - Campus Line","campusline.havenwood.edu/board/rants","she wrote my reaction down. not the lab reaction. MY reaction... \"subject 4: flushed, elevated, interesting\"","익명 게시판 글: 적정하며 콧노래, 피험자 4","campus"],
+ cl_c_wtb:["OFFERING RIDE → New Haven, 12/19, 2 seats - Campus Line","campusline.havenwood.edu/board/rides","leaving 10am. no smoking. one seat already taken by the chem girl w/ the braids... cooler full of dry ice","익명 게시판 글: 뉴헤이븐 카풀","campus"],
  aim_veigar:["v_maxwell - AIM Buddy Info","www.aim.com/express/","Away: lab 2. night shift. don't. Profile: no, i'm not \"like that.\" stop asking.","메신저 프로필: 베이가","aim"],
  aim_jack:["j_abbott - AIM Buddy Info","www.aim.com/express/","Away: 08:00 Library 4C / 12:15 Lunch (15 min) / 13:00 Stats Lab... Profile: If you are sitting in carrel 4C, move.","메신저 프로필: 잭","aim"],
  aim_celeste:["c_qiagen - AIM Buddy Info","www.aim.com/express/","Online (mobile). Profile: i'm not judging you. i'm taking notes.","메신저 프로필: 셀레스트","aim"],
@@ -359,9 +359,9 @@ function resultsFor(q){if(QR[q])return QR[q];const w=q.split(/\s+/).filter(x=>x.
  const hit=Object.keys(R).filter(k=>w.some(x=>(R[k][0]+' '+R[k][2]).toLowerCase().includes(x)));return hit.length?hit.slice(0,10):DEF;}
 
 const DEEP={
- cl_v_scent:{view:"Sightings",find:"navy adidas"}, cl_v_rumor:{view:"Rants",find:"CS freshman genius"}, cl_v_patch:{view:"Lost & Found",find:"masking patches"},
- cl_j_center:{view:"Sightings",find:"Support Center"}, cl_j_carrel:{view:"Rants",find:"carrel 4C with a leather binder"}, cl_j_poll:{view:"Poll",find:"leather binder for HOURS"},
- cl_c_frat:{view:"Missed Connections",find:"Delta house party"}, cl_c_lab:{view:"Dorm Life",find:"organic synthesis lab"}, cl_c_wtb:{view:"Buy/Sell",find:"suppressants that DON'T"},
+ cl_v_scent:{view:"Missed Connections",find:"stopped dead"}, cl_v_rumor:{view:"HOT",find:"CS freshman genius"}, cl_v_patch:{view:"Lost & Found",find:"masking patches"},
+ cl_j_center:{view:"HOT",find:"Support Center"}, cl_j_carrel:{view:"Rants",find:"carrel 4C with a leather binder"}, cl_j_poll:{view:"Poll",find:"leather binder for HOURS"},
+ cl_c_frat:{view:"Sightings",find:"every suppressant label"}, cl_c_lab:{view:"Rants",find:"hums while she titrates"}, cl_c_wtb:{view:"Ride Board",find:"New Haven"},
  aim_veigar:{me:"v_maxwell",tab:"info"}, aim_jack:{me:"j_abbott",tab:"info"}, aim_celeste:{me:"c_qiagen",tab:"info"},
  cl_d_quiet:{view:"Sightings",find:"#54 Rawlings"}, cl_d_gym:{view:"Dorm Life",find:"athlete dorm gym"}, cl_d_poll:{view:"Poll",find:"more than 3 words"}, aim_dane:{me:"rawlings54",tab:"info"},
  irc_main:{view:"1211"}, irc_spoof:{view:"1209",find:"spoofed"}, irc_patch:{view:"1210",find:"route 27"}, irc_whois:{view:"whois"},
