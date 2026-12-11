@@ -266,13 +266,13 @@ const A=[
  c:[["this was written by the reporter himself lmao","이거 기자 본인이 쓴 거잖아ㅋㅋ"],
     ["\"a concerned reader\" with the same typing style as the culture column","문화면 칼럼이랑 문체가 똑같은 \"걱정하는 독자\""],
     ["5'6 is a normal height. he's right. leave him alone","168이면 평범한 키 맞음. 그만 놀려"]]},
-{ord:0.5,sec:"campus",hl:"Lab 2 network outage at 2:30 a.m. fixed in 40 minutes by night-shift student staffer",hk:"새벽 전산실 2 네트워크 장애, 야간 근무 학생이 40분 만에 복구",by:"by Staff",date:"12.10",
+{ord:0.5,ford:1.2,sec:"campus",hl:"Lab 2 network outage at 2:30 a.m. fixed in 40 minutes by night-shift student staffer",hk:"새벽 전산실 2 네트워크 장애, 야간 근무 학생이 40분 만에 복구",by:"by Staff",date:"12.10",
  lead:"At 2:30 a.m., in the middle of finals cramming, the internet in Computer Lab 2 went down. The night-shift student staffer had it back up in 40 minutes. He declined to give his name.",
  lk:"기말 벼락치기 중이던 새벽 2시 반, 전산실 2 인터넷이 끊겼다. 야간 근무 학생이 40분 만에 고쳤다. 학생은 이름을 밝히지 않았다.",
  thumb:[null,""],full:[["\"It was a loose cable. Don't ask,\" the staffer said.", "야간 근무 학생은 \"케이블 빠진 거예요. 묻지 마요.\"라고 말했다."]],
  memo:["DESK MEMO: the signature on the shift log is illegible. Workstation: ws07.", "데스크 메모: 근무 일지 서명은 알아볼 수 없음. 자리는 ws07."],
  c:[["ws07 = 0x10. the theory is back", "ws07 = 0x10 가설 또 나옴"], ["the whole lab clapped when it came back. he put his earbud in and just walked out", "다시 연결됐을 때 전산실 전체가 박수침. 그 애는 이어폰 꽂고 그냥 나감"]]},
-{ord:1.5,sec:"campus",hl:"Library sets 2-hour carrel limit for finals after \"binder reservation\" complaints",hk:"도서관, 기말 열람석 2시간 제한 시행… \"바인더로 자리 맡기\" 민원 계기",by:"by Staff",date:"12.04",
+{ord:1.5,ford:2.5,sec:"campus",hl:"Library sets 2-hour carrel limit for finals after \"binder reservation\" complaints",hk:"도서관, 기말 열람석 2시간 제한 시행… \"바인더로 자리 맡기\" 민원 계기",by:"by Staff",date:"12.04",
  lead:"After repeated complaints that 4th-floor carrels were being \"reserved\" with leather binders, the library will limit carrel use to two hours during finals.",
  lk:"4층 열람석을 가죽 바인더로 맡아 둔다는 민원이 이어지자 도서관이 기말 동안 열람석 이용을 2시간으로 제한한다.",
  thumb:[null,""],full:[["\"If there's a rule, you follow it. I already sit for one hour and fifty-eight minutes,\" said statistics senior Abbott.", "통계학과 4학년 애벗은 \"규칙이 생기면 지키면 됩니다. 저는 원래 1시간 58분 앉습니다.\"라고 말했다."]],
@@ -317,12 +317,13 @@ function addC(i){const t=document.getElementById('cc'+i).value.trim();if(!t){xp(
  const a=userC(i);a.push([t.replace(/</g,'&lt;'),'']);const j=JSON.stringify(a);memC[i]=j;store('chr_c_'+i,j);draw();}
 function sec(name,ko,items){return `<div class="sec"><div class="sh"><span>${name}</span><span style="font-weight:normal">${ko}</span></div>${items}</div>`;}
 function ORD(){return A.map((a,i)=>i).sort((x,y)=>(A[x].ord??x)-(A[y].ord??y));}
+function ORDF(){return A.map((a,i)=>i).sort((x,y)=>(A[x].ford??A[x].ord??x)-(A[y].ford??A[y].ord??y));}
 function draw(){
  document.getElementById('tabs').innerHTML=SECS.map(s=>`<button class="${s[0]===cur?'on':''}" onclick="cur='${s[0]}';draw()">${s[1]}</button>`).join('');
  let h='';
  if(cur==="front"){
   h+=sec("Featured","주요 기사",art(A[0],0)+art(A[5],5));
-  h+=sec("Latest Headlines","최신 기사",`<div style="padding:6px 8px">`+ORD().map(i=>[A[i],i]).map(([a,i])=>(i===0||i===5)?'':`<div class="hlrow"><span class="st">${SECS.find(x=>x[0]===a.sec)[1]}</span> <a onclick="cur='${a.sec}';opened[${i}]=true;draw()">${a.hl}</a> <span class="cc">(${(a.c||[]).length+userC(i).length})</span><span class="ko">${a.hk}</span></div>`).join('')+`</div>`);
+  h+=sec("Latest Headlines","최신 기사",`<div style="padding:6px 8px">`+ORDF().map(i=>[A[i],i]).map(([a,i])=>(i===0||i===5)?'':`<div class="hlrow"><span class="st">${SECS.find(x=>x[0]===a.sec)[1]}</span> <a onclick="cur='${a.sec}';opened[${i}]=true;draw()">${a.hl}</a> <span class="cc">(${(a.c||[]).length+userC(i).length})</span><span class="ko">${a.hk}</span></div>`).join('')+`</div>`);
  }else if(cur){const s=SECS.find(x=>x[0]===cur);h=sec(s[1],s[2],ORD().map(i=>A[i].sec===cur?art(A[i],i):'').join(''));}
  document.getElementById('panel').innerHTML=h;document.getElementById('panel').style.display=(cur&&cur!=='front')?'':'none';document.querySelector('.col-l').style.display=(cur==='front')?'':'none';
  drawMenu();
